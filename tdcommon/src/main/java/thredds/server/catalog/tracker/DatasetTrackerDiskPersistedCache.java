@@ -22,6 +22,7 @@ import thredds.cache.DiskPersistedCache.Builder;
 import thredds.client.catalog.Access;
 import thredds.client.catalog.Dataset;
 import thredds.client.catalog.ServiceType;
+import thredds.server.catalog.DatasetPaths;
 import thredds.server.catalog.DatasetScan;
 import thredds.server.catalog.FeatureCollectionRef;
 
@@ -152,6 +153,11 @@ public class DatasetTrackerDiskPersistedCache implements DatasetTracker, AutoClo
       return false;
     }
 
+    // requests are looked up by their canonical path, so store it that way
+    final String key = canonicalKey(dataset, path);
+    if (key == null)
+      return false;
+
     String ncml = null;
     if (hasNcml) {
       // want the ncml string representation
@@ -166,43 +172,56 @@ public class DatasetTrackerDiskPersistedCache implements DatasetTracker, AutoClo
       catalogInitLog.error("DatasetTracker cache not properly initialized. Can't track dataset {}", dataset);
       return false;
     }
-    datasetMap.put(path, dsext);
+    datasetMap.put(key, dsext);
     return true;
+  }
+
+  /**
+   * The key a dataset is tracked under: its canonical path.
+   *
+   * @return the key, or null if the path is not a valid dataset path (logged; the dataset is not tracked)
+   */
+  static String canonicalKey(Dataset dataset, String path) {
+    final String key;
+    try {
+      key = DatasetPaths.canonical(path);
+    } catch (IllegalArgumentException e) {
+      catalogInitLog.error("trackDataset {}: path '{}' is not a valid dataset path ({}); not tracked",
+          dataset.getName(), path, e.getMessage());
+      return null;
+    }
+    if (!key.equals(path)) {
+      // requests for this dataset are matched without the extra slashes, so another dataset whose path differs only
+      // in slashes would share its restrictAccess, ncml and declared services; tell the admin
+      catalogInitLog.warn("trackDataset {}: path '{}' is tracked as '{}'", dataset.getName(), path, key);
+    }
+    return key;
   }
 
   @Override
   public String findResourceControl(String path) {
-    if (datasetMap == null) {
-      return null;
-    }
-    DatasetExt dext = datasetMap.get(path);
-    if (dext == null)
-      return null;
-    return dext.getRestrictAccess();
+    DatasetExt dext = find(path);
+    return dext == null ? null : dext.getRestrictAccess();
   }
 
   @Override
   public String findNcml(String path) {
-    if (datasetMap == null) {
-      return null;
-    }
-    DatasetExt dext = datasetMap.get(path);
-    if (dext == null)
-      return null;
-    return dext.getNcml();
+    DatasetExt dext = find(path);
+    return dext == null ? null : dext.getNcml();
   }
 
   @Override
   public Set<ServiceType> findAllowedServices(String path) {
-    if (datasetMap == null) {
+    DatasetExt dext = find(path);
+    return dext == null ? null : dext.getDeclaredServices();
+  }
+
+  /** Look up by the canonical form of the path; throws IllegalArgumentException if it has none. */
+  private DatasetExt find(String path) {
+    if (datasetMap == null)
       return null;
-    }
-    if (path.startsWith("/"))
-      path = path.substring(1);
-    DatasetExt dext = datasetMap.get(path);
-    if (dext == null)
-      return null;
-    return dext.getDeclaredServices();
+    final String key = DatasetPaths.canonical(path);
+    return key == null ? null : datasetMap.get(key);
   }
 
   @Override

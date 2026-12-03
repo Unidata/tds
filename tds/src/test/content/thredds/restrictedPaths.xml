@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Restricted datasets whose paths can be spelled more than one way, used by TestRestrictedDatasetPaths -->
+<catalog name="TDS Unit Test Restricted Paths"
+         xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0"
+         xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2">
+
+  <datasetRoot path="restrictedPaths" location="content/testdata/"/>
+
+  <!-- declared with a trailing slash, as is done for Zarr stores in object stores -->
+  <dataset name="Restricted Paths - Zarr with trailing slash" ID="restrictedPathsZarr" serviceName="all"
+           urlPath="restrictedPaths/zarr/zarr_test_data.zarr/" restrictAccess="tiggeData"/>
+
+  <!-- a restricted datasetScan, with an unrestricted data root nested inside its path -->
+  <datasetScan name="Restricted Paths - Scan" ID="restrictedPathsScan" path="restrictedScan"
+               location="content/testdata/" restrictAccess="tiggeData">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+    </metadata>
+  </datasetScan>
+  <datasetRoot path="restrictedScan/zarr" location="content/testdata/"/>
+
+</catalog>
