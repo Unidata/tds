@@ -14,6 +14,7 @@ import thredds.core.StandardService;
 import thredds.core.TdsRequestedDataset;
 import thredds.server.exception.ServiceNotAllowed;
 import thredds.servlet.ServletUtil;
+import thredds.util.TdsPathUtils;
 import ucar.nc2.dataset.CoordinateSystem;
 import ucar.nc2.dataset.NetcdfDataset;
 import ucar.nc2.dataset.NetcdfDatasets;
@@ -326,9 +327,8 @@ public class WFSController extends HttpServlet {
       String actualFTName = null;
       NetcdfDataset dataset = null;
 
-      if (hsreq.getServletPath().length() > 4) {
-        datasetReqPath = hsreq.getServletPath().substring(4, hsreq.getServletPath().length());
-      }
+      // the dataset path, without the service prefix or a leading slash
+      datasetReqPath = TdsPathUtils.extractPath(hsreq, "wfs/");
 
       // check if dataset is restricted
       if (!TdsRequestedDataset.resourceControlOk(hsreq, hsres, datasetReqPath)) {
