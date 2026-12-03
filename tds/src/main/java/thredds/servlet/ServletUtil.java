@@ -308,6 +308,12 @@ public class ServletUtil {
       }
     }
 
+    // a path ending in "/" names a directory, so don't serve a file under that spelling
+    if (requestPath.endsWith("/")) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND, "Could not find file with URL path: " + requestPath);
+      return;
+    }
+
     response.setContentType(getContentType(requestPath, request.getServletContext()));
     response.addDateHeader("Last-Modified", file.getLastModified());
     response.addHeader("Accept-Ranges", "bytes");
