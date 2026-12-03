@@ -156,6 +156,15 @@ public class ThreddsWmsServlet extends WmsServlet implements InitializingBean {
     // Look - is setting this to null the right thing to do??
     String removePrefix = null;
     TdsRequestedDataset tdsDataset = new TdsRequestedDataset(httpServletRequest, removePrefix, StandardService.wms);
+
+    // The catalogue is cached by path, and the dataset is only opened (and its access checked) when the catalogue is
+    // not in the cache, so check access for every request.
+    if (!tdsDataset.isRemote()) {
+      if (!TdsRequestedDataset.resourceControlOk(httpServletRequest, httpServletResponse, tdsDataset.getPath()))
+        return;
+      TdsRequestedDataset.checkServiceControl(StandardService.wms, tdsDataset.getPath());
+    }
+
     ThreddsWmsCatalogue catalogue = acquireCatalogue(httpServletRequest, httpServletResponse, tdsDataset.getPath());
 
     // set default style if needed
