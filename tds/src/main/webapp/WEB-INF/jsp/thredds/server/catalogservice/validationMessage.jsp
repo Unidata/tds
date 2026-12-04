@@ -13,10 +13,10 @@
 <hr>
 <h2>Catalog Service Request - Catalog Validation</h2>
 
-<p>Catalog [${catalogUrl}] validation message:</p>
+<p>Catalog [<c:out value="${catalogUrl}"/>] validation message:</p>
 
 <pre style="margin-left: 40px;">
-  ${message}
+  <c:out value="${message}"/>
 </pre>
 
 <c:import url="/WEB-INF/jsp/webappFooter.jsp" />
