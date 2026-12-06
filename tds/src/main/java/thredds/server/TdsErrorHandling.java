@@ -57,7 +57,7 @@ public class TdsErrorHandling implements HandlerExceptionResolver {
 
   @ExceptionHandler(ServiceNotAllowed.class)
   public ResponseEntity<String> handle(ServiceNotAllowed ex) {
-    logger.warn("TDS Error", ex);
+    logger.warn(ex.getMessage());
 
     HttpHeaders responseHeaders = new HttpHeaders();
     responseHeaders.setContentType(MediaType.TEXT_PLAIN);

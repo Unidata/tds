@@ -706,8 +706,7 @@ public class DatasetManager implements InitializingBean {
   public void checkServiceControl(@Nullable StandardService service, String reqPath) {
     if (serviceControlOk(service, reqPath))
       return;
-
-    log.warn("Service {} is not declared for dataset {}", service.getType(), reqPath);
+    // will be logged and handled by thredds.server.TdsErrorHandling
     throw new ServiceNotAllowed(service.getType() + " not enabled for dataset " + reqPath);
   }
 
