@@ -29,8 +29,8 @@ import thredds.mock.web.MockTdsContextLoader;
 public class TestWmsRestrictedDataset {
   private static final String RESTRICTED_PATH = "testRestrictedDataset/testData2.nc";
   private static final String ROLE = "tiggeData";
-  private static final String[] WMS_REQUESTS = {"GetCapabilities", "GetMap", "GetFeatureInfo", "GetLegendGraphic",
-      "GetMetadata"};
+  private static final String[] WMS_REQUESTS =
+      {"GetCapabilities", "GetMap", "GetFeatureInfo", "GetLegendGraphic", "GetMetadata"};
 
   private final ThreddsWmsServlet threddsWmsServlet = new ThreddsWmsServlet();
 
@@ -55,8 +55,7 @@ public class TestWmsRestrictedDataset {
   }
 
   @Test
-  public void shouldRecheckAuthorizationForEveryWmsRequestWhenCatalogueIsCached()
-      throws ServletException, IOException {
+  public void shouldRecheckAuthorizationForEveryWmsRequestWhenCatalogueIsCached() throws ServletException, IOException {
     assertThat(performWmsRequest(RESTRICTED_PATH, "GetCapabilities", ROLE).getStatus())
         .isEqualTo(HttpServletResponse.SC_OK);
     assertThat(ThreddsWmsServlet.containsCachedCatalogue(RESTRICTED_PATH)).isTrue();
