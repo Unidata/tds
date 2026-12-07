@@ -109,7 +109,7 @@
 
   <!-- edal-wms screenshot servlet -->
 
-  <servlet>
+  <!-- servlet>
     <servlet-name>screenshots</servlet-name>
     <servlet-class>uk.ac.rdg.resc.edal.wms.ScreenshotServlet</servlet-class>
     <load-on-startup>2</load-on-startup>
@@ -128,7 +128,7 @@
   <filter-mapping>
     <filter-name>RequestQueryFilter</filter-name>
     <servlet-name>screenshots</servlet-name>
-  </filter-mapping>
+  </filter-mapping -->
 
   <!-- end edal-wms screenshot servlet -->
 

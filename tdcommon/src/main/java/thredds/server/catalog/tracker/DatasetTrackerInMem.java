@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.Dataset;
 import thredds.client.catalog.ServiceType;
+import thredds.server.catalog.DatasetPaths;
 import thredds.server.catalog.DatasetScan;
 import thredds.server.catalog.FeatureCollectionRef;
 import java.util.Formatter;
@@ -71,8 +72,9 @@ public class DatasetTrackerInMem implements DatasetTracker {
       Element ncmlElem = dataset.getNcmlElement();
       XMLOutputter xmlOut = new XMLOutputter();
       String ncml = xmlOut.outputString(ncmlElem);
-      System.out.printf("%s%n", ncml);
-      ncmlDatasetHash.put(dataset.getUrlPath(), ncml);
+      String key = DatasetTrackerDiskPersistedCache.canonicalKey(dataset, dataset.getUrlPath());
+      if (key != null)
+        ncmlDatasetHash.put(key, ncml);
     }
     return true;
   }
@@ -85,7 +87,10 @@ public class DatasetTrackerInMem implements DatasetTracker {
   void putResourceControl(Dataset ds) {
     if (logger.isDebugEnabled())
       logger.debug("putResourceControl " + ds.getRestrictAccess() + " for " + ds.getName());
-    resourceControlHash.put(ds.getUrlPath(), ds.getRestrictAccess());
+    String key = ds.getUrlPath() == null ? null : DatasetTrackerDiskPersistedCache.canonicalKey(ds, ds.getUrlPath());
+    if (key == null)
+      return;
+    resourceControlHash.put(key, ds.getRestrictAccess());
 
     // resourceControl is inherited, but no guarentee that children paths are related, unless its a
     // DatasetScan or InvDatasetFmrc. So we keep track of all datasets that have a ResourceControl, including children
@@ -118,10 +123,7 @@ public class DatasetTrackerInMem implements DatasetTracker {
     if (!hasResourceControl)
       return null;
 
-    if (path.startsWith("/"))
-      path = path.substring(1);
-
-    return resourceControlHash.get(path);
+    return resourceControlHash.get(DatasetPaths.canonical(path));
     // if (null == rc)
     // rc = resourceControlMatcher.match(path);
     // return rc;
@@ -131,14 +133,15 @@ public class DatasetTrackerInMem implements DatasetTracker {
   void putDeclaredServices(Dataset ds, Set<ServiceType> declaredServices) {
     String path = (ds instanceof DatasetScan) ? ((DatasetScan) ds).getPath()
         : (ds instanceof FeatureCollectionRef) ? ((FeatureCollectionRef) ds).getPath() : ds.getUrlPath();
-    if (path == null)
+    String key = path == null ? null : DatasetTrackerDiskPersistedCache.canonicalKey(ds, path);
+    if (key == null)
       return;
-    declaredServicesHash.put(path, declaredServices);
+    declaredServicesHash.put(key, declaredServices);
   }
 
   @Override
   public String findNcml(String path) {
-    return ncmlDatasetHash.get(path);
+    return ncmlDatasetHash.get(DatasetPaths.canonical(path));
   }
 
   @Override
@@ -146,10 +149,7 @@ public class DatasetTrackerInMem implements DatasetTracker {
     if (declaredServicesHash.isEmpty())
       return null;
 
-    if (path.startsWith("/"))
-      path = path.substring(1);
-
-    return declaredServicesHash.get(path);
+    return declaredServicesHash.get(DatasetPaths.canonical(path));
   }
 
   @Override

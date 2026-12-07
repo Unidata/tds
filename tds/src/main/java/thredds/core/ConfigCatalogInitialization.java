@@ -46,7 +46,8 @@ public class ConfigCatalogInitialization {
   static private final boolean show = false;
   static private final ReadMode defaultReadMode = ReadMode.check;
   // bump when the persisted DatasetExt / DataRootExt format changes, so stale databases are rebuilt
-  static private final long trackerVersion = 2;
+  // 3: datasets are tracked under their canonical path (DatasetPaths)
+  static private final long trackerVersion = 3;
 
   @Autowired
   private TdsContext tdsContext; // used for getContentDirectory, contextPath
@@ -126,18 +127,35 @@ public class ConfigCatalogInitialization {
     nextCatId = prefs.getLong("nextCatId", 1);
 
     long previousVersion = prefs.getLong("trackerVersion", 1);
-    if (previousVersion != trackerVersion) {
+    boolean trackerFormatChanged = previousVersion != trackerVersion;
+    if (trackerFormatChanged) {
       // the persisted format changed; start a new database rather than trying to read the old one
       trackerNumber++;
-      logCatalogInit.info("ConfigCatalogInitialization tracker format changed from version {} to {};"
-          + " starting new tracker database {}", previousVersion, trackerVersion, trackerNumber);
+      logCatalogInit.info(
+          "ConfigCatalogInitialization tracker format changed from version {} to {};"
+              + " starting new tracker database {} and reading all catalogs",
+          previousVersion, trackerVersion, trackerNumber);
     }
 
     makeDebugActions();
     this.contentRootPath = this.tdsContext.getThreddsDirectory();
     this.contextPath = tdsContext.getContextPath();
 
-    reread(readMode, true);
+    reread(startupReadMode(readMode, trackerFormatChanged), true);
+
+    if (trackerFormatChanged) {
+      // the old database is no longer used
+      DatasetTrackerDiskPersistedCache.cleanupBefore(trackerDir, trackerNumber);
+    }
+  }
+
+  /**
+   * The read mode to start with. A new tracker database starts out empty, and ReadMode.check only reads the
+   * catalogs that changed since they were last read, so the datasets in every other catalog would never be tracked
+   * (losing their restrictAccess, ncml and declared services). A new database must be filled from every catalog.
+   */
+  static ReadMode startupReadMode(ReadMode requested, boolean trackerFormatChanged) {
+    return trackerFormatChanged ? ReadMode.always : requested;
   }
 
   // called from init() and from trigger controller

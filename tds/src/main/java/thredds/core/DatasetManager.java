@@ -16,6 +16,7 @@ import thredds.core.DataRootManager.DataRootMatch;
 import thredds.featurecollection.FeatureCollectionCache;
 import thredds.featurecollection.InvDatasetFeatureCollection;
 import thredds.server.admin.DebugCommands;
+import thredds.server.catalog.DatasetPaths;
 import thredds.server.catalog.FeatureCollectionRef;
 import thredds.server.catalog.tracker.DatasetTracker;
 import thredds.server.exception.ServiceNotAllowed;
@@ -121,7 +122,7 @@ public class DatasetManager implements InitializingBean {
   }
 
   public String getLocationFromNcml(String reqPath) {
-    final String ncml = datasetTracker.findNcml(reqPath);
+    final String ncml = datasetTracker.findNcml(DatasetPaths.canonical(reqPath));
     return ncml != null ? NcmlReader.getLocationFromNcml(ncml) : null;
   }
 
@@ -173,7 +174,7 @@ public class DatasetManager implements InitializingBean {
 
     // HEY LOOK datascan below has its own Ncml
     // look for a dataset (non scan, non fmrc) that has an ncml element
-    String ncml = datasetTracker.findNcml(reqPath);
+    String ncml = datasetTracker.findNcml(DatasetPaths.canonical(reqPath));
     if (ncml != null) {
       NetcdfFile ncfile;
       if (useNetcdfJavaBuilders) {
@@ -439,7 +440,7 @@ public class DatasetManager implements InitializingBean {
     // if ncml, must handle specially.
     // check this before checking for a datasetRoot or featureCollection,
     // since the urlPath doesn't need to point to a file if there is ncml
-    String ncml = datasetTracker.findNcml(reqPath);
+    String ncml = datasetTracker.findNcml(DatasetPaths.canonical(reqPath));
     if (ncml != null) {
       Optional<FeatureDatasetCoverage> opt =
           CoverageDatasetFactory.openNcmlString(ncml, DatasetUrl.findDatasetUrl(reqPath).getTrueurl());
@@ -589,18 +590,60 @@ public class DatasetManager implements InitializingBean {
     if (null == reqPath)
       reqPath = TdsPathUtils.extractPath(req, null);
 
+    // A dataset is identified by its canonical path. A request spelled differently (e.g. with a trailing or doubled
+    // slash) opens the same file, so it must be held to the same restriction.
+    final String datasetPath;
+    try {
+      datasetPath = DatasetPaths.canonical(reqPath);
+    } catch (IllegalArgumentException e) {
+      log.debug("resourceControlOk: rejecting request path {}: {}", reqPath, e.getMessage());
+      sendBadRequest(res, e.getMessage());
+      return false;
+    }
+
     // see if its under resource control
     String rc = null;
-    DataRootManager.DataRootMatch match = dataRootManager.findDataRootMatch(reqPath);
+    DataRootManager.DataRootMatch match = dataRootManager.findDataRootMatch(datasetPath);
     if (match != null) {
       rc = match.dataRoot.getRestrict(); // datasetScan, featCollection are restricted at the dataRoot
     }
 
     if (rc == null) {
-      rc = datasetTracker.findResourceControl(reqPath); // regular datasets tracked here
+      rc = datasetTracker.findResourceControl(datasetPath); // regular datasets tracked here
     }
 
-    return resourceAuthorized(req, res, rc);
+    if (!resourceAuthorized(req, res, rc))
+      return false;
+
+    // The file is resolved from the path as requested, and data roots are matched by prefix, so a non-canonical
+    // spelling can resolve under a different data root than the canonical path does. Hold it to that root too.
+    if (isNonCanonical(reqPath, datasetPath)) {
+      DataRootManager.DataRootMatch requestedMatch = dataRootManager.findDataRootMatch(reqPath);
+      if (requestedMatch != null && (match == null || !requestedMatch.rootPath.equals(match.rootPath))) {
+        String requestedRc = requestedMatch.dataRoot.getRestrict();
+        if (requestedRc != null && !requestedRc.equals(rc))
+          return resourceAuthorized(req, res, requestedRc);
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Does the request path differ from its canonical form, other than by the single leading slash that the data root
+   * lookup ignores?
+   */
+  private static boolean isNonCanonical(String reqPath, String datasetPath) {
+    String path = reqPath.startsWith("/") ? reqPath.substring(1) : reqPath;
+    return !path.equals(datasetPath);
+  }
+
+  private static void sendBadRequest(HttpServletResponse res, String message) {
+    try {
+      res.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid dataset path: " + message);
+    } catch (IOException ioe) {
+      log.warn("Could not send bad request response", ioe);
+    }
   }
 
   /////////////////////////////////////////////////////////////////
@@ -623,21 +666,34 @@ public class DatasetManager implements InitializingBean {
     if (allowedServices != null && !allowedServices.isAllowOnlyDeclared())
       return true; // enforcement turned off server wide
 
-    if (reqPath.startsWith("/"))
-      reqPath = reqPath.substring(1);
+    // the dataset is identified by its canonical path, as in resourceControlOk
+    final String datasetPath;
+    try {
+      datasetPath = DatasetPaths.canonical(reqPath);
+    } catch (IllegalArgumentException e) {
+      return false; // no dataset has this path
+    }
 
     // An individually declared dataset is an exact path match, so it wins over a prefix-matched dataRoot;
     // A dataset's urlPath may start with the path of a datasetScan or featureCollection it is not part of
-    Set<ServiceType> declared = (datasetTracker == null) ? null : datasetTracker.findAllowedServices(reqPath);
+    Set<ServiceType> declared = (datasetTracker == null) ? null : datasetTracker.findAllowedServices(datasetPath);
     if (declared == null) {
       // datasetScan and featureCollection may declare their services at the dataRoot
-      declared = dataRootManager.findDeclaredServices(reqPath);
+      declared = dataRootManager.findDeclaredServices(datasetPath);
     }
 
-    if (declared == null)
-      return true; // nothing recorded for this path; fail open
+    // nothing recorded for this path; fail open
+    if (declared != null && !declared.contains(service.getType()))
+      return false;
 
-    return declared.contains(service.getType());
+    // a non-canonical spelling may resolve under a different data root; hold it to that root's services too
+    if (isNonCanonical(reqPath, datasetPath)) {
+      Set<ServiceType> requestedDeclared = dataRootManager.findDeclaredServices(reqPath);
+      if (requestedDeclared != null && !requestedDeclared.contains(service.getType()))
+        return false;
+    }
+
+    return true;
   }
 
   /**
@@ -650,8 +706,7 @@ public class DatasetManager implements InitializingBean {
   public void checkServiceControl(@Nullable StandardService service, String reqPath) {
     if (serviceControlOk(service, reqPath))
       return;
-
-    log.warn("Service {} is not declared for dataset {}", service.getType(), reqPath);
+    // will be logged and handled by thredds.server.TdsErrorHandling
     throw new ServiceNotAllowed(service.getType() + " not enabled for dataset " + reqPath);
   }
 

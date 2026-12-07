@@ -37,6 +37,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.Formatter;
 import java.util.concurrent.ExecutionException;
+import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -156,7 +157,18 @@ public class ThreddsWmsServlet extends WmsServlet implements InitializingBean {
     // Look - is setting this to null the right thing to do??
     String removePrefix = null;
     TdsRequestedDataset tdsDataset = new TdsRequestedDataset(httpServletRequest, removePrefix, StandardService.wms);
+
+    // The catalogue is cached by path, and the dataset is only opened (and its access checked) when the catalogue is
+    // not in the cache, so check access for every request.
+    if (!tdsDataset.isRemote()) {
+      if (!TdsRequestedDataset.resourceControlOk(httpServletRequest, httpServletResponse, tdsDataset.getPath()))
+        return;
+      TdsRequestedDataset.checkServiceControl(StandardService.wms, tdsDataset.getPath());
+    }
+
     ThreddsWmsCatalogue catalogue = acquireCatalogue(httpServletRequest, httpServletResponse, tdsDataset.getPath());
+    if (catalogue == null)
+      return; // the response has already been sent
 
     // set default style if needed
     if (request.equals("GetMap") && params.getString("styles", "").isEmpty()) {
@@ -170,6 +182,10 @@ public class ThreddsWmsServlet extends WmsServlet implements InitializingBean {
     super.dispatchWmsRequest(request, params, httpServletRequest, httpServletResponse, catalogue);
   }
 
+  private static class ResponseSent extends Exception {
+  }
+
+  @Nullable
   private ThreddsWmsCatalogue acquireCatalogue(HttpServletRequest httpServletRequest,
       HttpServletResponse httpServletResponse, String tdsDatasetPath) throws IOException {
 
@@ -178,6 +194,8 @@ public class ThreddsWmsServlet extends WmsServlet implements InitializingBean {
     try {
       CachedWmsCatalogue catalogue = catalogueCache.get(tdsDatasetPath, () -> {
         NetcdfDataset ncd = acquireNetcdfDataset(httpServletRequest, httpServletResponse, tdsDatasetPath);
+        if (ncd == null)
+          throw new ResponseSent();
         if (ncd.getLocation() == null) {
           ncd.close();
           throw new EdalLayerNotFoundException("The requested dataset is not available on this server");
@@ -194,6 +212,8 @@ public class ThreddsWmsServlet extends WmsServlet implements InitializingBean {
 
       return catalogue.wmsCatalogue;
     } catch (ExecutionException e) {
+      if (e.getCause() instanceof ResponseSent)
+        return null;
       throw new IOException(e);
     } catch (UncheckedExecutionException e) {
       if (e.getCause() instanceof EdalException) {
@@ -213,10 +233,13 @@ public class ThreddsWmsServlet extends WmsServlet implements InitializingBean {
     }
   }
 
+  @Nullable
   private static NetcdfDataset acquireNetcdfDataset(HttpServletRequest httpServletRequest,
       HttpServletResponse httpServletResponse, String tdsDatasetPath) throws IOException {
     NetcdfFile ncf =
         TdsRequestedDataset.getNetcdfFile(httpServletRequest, httpServletResponse, tdsDatasetPath, StandardService.wms);
+    if (ncf == null)
+      return null; // the request has been handled, e.g. redirected for authorization
     if (TdsRequestedDataset.useNetcdfJavaBuilders()) {
       return NetcdfDatasets.enhance(ncf, NetcdfDataset.getDefaultEnhanceMode(), null);
     } else {
