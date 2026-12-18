@@ -33,7 +33,7 @@ public class TestClientCatalogBasic {
           "TestHarvest.xml", "TestFilter.xml");
     }
 
-    @ParameterizedTest(name = "[{index}] {0}")
+    @ParameterizedTest(name = "{displayName} [{index}] {0}")
     @MethodSource("getTestParameters")
     public void shouldParseLocalCatalog(String catalogFragment) throws IOException {
       final Catalog catalog = ClientCatalogUtil.open(catalogFragment);
@@ -53,7 +53,7 @@ public class TestClientCatalogBasic {
           "catalog/testStationFeatureCollection/catalog.xml?dataset=testStationFeatureCollection/Metar_Station_Data_fc.cdmr");
     }
 
-    @ParameterizedTest(name = "[{index}] {0}")
+    @ParameterizedTest(name = "{displayName} [{index}] {0}")
     @MethodSource("getTestParameters")
     public void shouldParseRemoteCatalog(String catalogFragment) throws IOException {
       final Catalog catalog = ClientCatalogUtil.open(TestOnLocalServer.withHttpPath(catalogFragment));

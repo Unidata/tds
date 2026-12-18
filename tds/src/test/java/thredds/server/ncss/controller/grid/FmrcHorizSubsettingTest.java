@@ -97,7 +97,7 @@ public class FmrcHorizSubsettingTest {
 
   ////////////////////////////////////////////////////////
 
-  @ParameterizedTest(name = "[{index}] {0} {1} {3}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {1} {3}")
   @MethodSource("getTestParameters")
   public void shouldSubsetGrid(String pathInfo, List<String> vars, int[][] result, ProjectionRect prect)
       throws Exception {

@@ -78,7 +78,7 @@ public class DatasetBoundariesTest {
             SupportedFormat.JSON, expectedGeoJSON}};
   }
 
-  @ParameterizedTest(name = "[{index}] test(''{0}'')")
+  @ParameterizedTest(name = "{displayName} [{index}] ''{0}''")
   @MethodSource("parameters")
   public void test(String testName, RequestBuilder requestBuilder, SupportedFormat expectedFormat,
       String expectedResponse) throws Exception {

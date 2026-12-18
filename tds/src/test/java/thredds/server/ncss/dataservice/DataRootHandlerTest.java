@@ -40,7 +40,7 @@ public class DataRootHandlerTest {
     return GridPathParams.getPathInfoAsListOfArrays();
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testAllRoots(String pathInfo) {
     System.out.printf("pathInfo=%s%n", pathInfo);

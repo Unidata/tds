@@ -79,7 +79,7 @@ public class DefaultDateRangeTest {
             {86400L * 3, null, nowStr, null, "P3D"}, {86400L * 2, null, null, dayBeforeStr, "P2D"}});
   }
 
-  @ParameterizedTest(name = "[{index}] time_start={2}, time_end={3}, time_duration={4}")
+  @ParameterizedTest(name = "{displayName} [{index}] time_start={2}, time_end={3}, time_duration={4}")
   @MethodSource("getTestParameters")
   public void shouldGetPresent(long expectedDuration, String time, String time_start, String time_end,
       String time_duration) throws ParseException {

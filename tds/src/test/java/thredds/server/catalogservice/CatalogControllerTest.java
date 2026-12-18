@@ -53,7 +53,7 @@ public class CatalogControllerTest {
   }
 
   @Disabled("No longer fails - we ignore command=xxxx")
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void validateCommandTest(String path, String expectType) throws Exception {
 
@@ -68,7 +68,7 @@ public class CatalogControllerTest {
     System.out.printf("%s%n", result.getResponse().getContentAsString());
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void subsetCommandTest(String path, String expectType) throws Exception {
 
@@ -88,7 +88,7 @@ public class CatalogControllerTest {
     System.out.printf("%s%n", result.getResponse().getContentAsString());
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void showCommandTest(String path, String expectType) throws Exception {
 

@@ -60,7 +60,7 @@ public class TestPointFCController {
             {"/ncss/point/testSurfaceSynopticFeatureCollection/Surface_Synoptic_Point_Data_fc.cdmr", 41, "point"},});
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void getDatasetXml(String path, int nvars, String type) throws Exception {
     String xmlpath = path + "/dataset.xml";
@@ -88,7 +88,7 @@ public class TestPointFCController {
     assertThat(fdx.getAttributeValue("url")).isEqualTo(path);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void getDatasetHtml(String path, int nvars, String type) throws Exception {
     String htmlpath = path + "/dataset.html";

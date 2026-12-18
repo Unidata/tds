@@ -27,7 +27,7 @@ public class TestPartialContent {
     return result;
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnPartialContent(long[] byteRange) {
     final String path = "fileServer/scanLocal/mydata1.nc";
@@ -36,7 +36,7 @@ public class TestPartialContent {
     checkPartialContent(path, maxSize, contentType, byteRange);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnPartialContentOfZip(long[] byteRange) {
     final String path = "fileServer/scanLocal/twoFiles.zip";

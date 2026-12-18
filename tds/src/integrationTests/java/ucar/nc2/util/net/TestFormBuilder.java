@@ -123,7 +123,7 @@ public class TestFormBuilder extends TdsUnitTestCommon {
     setSystemProperties();
   }
 
-  @ParameterizedTest(name = "{index}: {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("defineTestCases")
   public void test(TestCase tc) throws Exception {
     try {

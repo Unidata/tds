@@ -36,7 +36,7 @@ public class TestNcssGridWithSwappedDimensions {
     return testCases;
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnDataWhenDimensionsAreSwapped(String variableName, int rank, int size) throws IOException {
     final String endpoint = TestOnLocalServer.withHttpPath("/ncss/grid/" + FILENAME + "?var=" + variableName);

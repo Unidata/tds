@@ -37,7 +37,7 @@ public class TestHttpOpen {
   }
 
   // HTTP = 4300 HTTP2 = 5500 msec 20-25% slower
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("testUrls")
   public void testOpenDataset(String path) throws IOException {
     final String url = TestOnLocalServer.withHttpPath(path);
@@ -50,7 +50,7 @@ public class TestHttpOpen {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("testUrls")
   public void testOpenGrid(String path) throws IOException {
     final String url = TestOnLocalServer.withHttpPath(path);
@@ -63,7 +63,7 @@ public class TestHttpOpen {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("testUrls")
   public void testReadData(String path) throws IOException {
     final String url = TestOnLocalServer.withHttpPath(path);

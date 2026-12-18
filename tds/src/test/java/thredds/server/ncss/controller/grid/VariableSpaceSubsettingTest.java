@@ -112,7 +112,7 @@ public class VariableSpaceSubsettingTest {
         .param("var", varParamVal);
   }
 
-  @ParameterizedTest(name = "[{index}] {0} {2} {3}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {2} {3}")
   @MethodSource("getTestParameters")
   public void shouldGetVariablesSubset(SupportedFormat format, int[][] expectedShapes, String pathInfo,
       List<String> vars) throws Exception {

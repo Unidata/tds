@@ -40,7 +40,7 @@ public class TestMetadataService {
 
   private static final boolean show = true;
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testOpenXml(String url, int[] statusCodes) {
     String endpoint = TestOnLocalServer.withHttpPath(url + "&accept=xml");
@@ -49,7 +49,7 @@ public class TestMetadataService {
       System.out.printf("%s%n", new String(response, StandardCharsets.UTF_8));
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testOpenHtml(String url, int[] statusCodes) {
     String endpoint = TestOnLocalServer.withHttpPath(url);

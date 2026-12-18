@@ -112,7 +112,7 @@ public class VerticalStrideSubsettingTest {
 
   }
 
-  // @ParameterizedTest(name = "[{index}] {0} {2} {3} vertStride={4}")
+  // @ParameterizedTest(name = "{displayName} [{index}] {0} {2} {3} vertStride={4}")
   // @MethodSource("getTestParameters")
   public void shoudGetVerticalStridedSubset(SupportedFormat format, int[][] expectedShapes, String pathInfo,
       List<String> vars, Integer vertStride) throws Exception {

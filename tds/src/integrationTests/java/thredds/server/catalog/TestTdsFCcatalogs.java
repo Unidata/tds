@@ -39,7 +39,7 @@ public class TestTdsFCcatalogs {
     });
   }
 
-  @ParameterizedTest(name = "[{index}] {0}{1}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}{1}")
   @MethodSource("getTestParameters")
   public void testOpenXml(String path, String query) {
     String endpoint = TestOnLocalServer.withHttpPath("catalog/" + path + ".xml" + query);
@@ -48,7 +48,7 @@ public class TestTdsFCcatalogs {
     logger.debug(new String(response, StandardCharsets.UTF_8));
   }
 
-  @ParameterizedTest(name = "[{index}] {0}{1}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}{1}")
   @MethodSource("getTestParameters")
   public void testOpenHtml(String path, String query) {
     String endpoint = TestOnLocalServer.withHttpPath("catalog/" + path + ".html" + query);

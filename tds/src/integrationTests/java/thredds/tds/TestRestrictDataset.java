@@ -57,7 +57,7 @@ public class TestRestrictDataset {
         {"/cdmremote/restrictCollection/GFS_CONUS_80km/TwoD?req=header"},});
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testFailNoAuth(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
@@ -78,7 +78,7 @@ public class TestRestrictDataset {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testFailBadUser(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
@@ -102,7 +102,7 @@ public class TestRestrictDataset {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testFailBadPassword(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
@@ -129,7 +129,7 @@ public class TestRestrictDataset {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testSuccess(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
@@ -155,7 +155,7 @@ public class TestRestrictDataset {
   }
 
   // from 4.6
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testRestriction(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);

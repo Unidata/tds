@@ -38,14 +38,14 @@ public class TestRadarServerQuery {
     return "/radarServer/" + datasetPathPrefix + "nexrad/level3/IDD";
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnAllDatasetsForStation(String datasetPathPrefix) throws IOException, JDOMException {
     String endpoint = l2Url(datasetPathPrefix) + "?stn=KDGX&temporal=all";
     verifyNumberOfDatasets(endpoint, 3);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnZeroDatasetsForNonOverlappingTimeRange(String datasetPathPrefix)
       throws IOException, JDOMException {
@@ -54,7 +54,7 @@ public class TestRadarServerQuery {
     verifyNumberOfDatasets(endpoint, 0);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnOneDatasetForOverlappingTimeRange(String datasetPathPrefix)
       throws IOException, JDOMException {
@@ -63,7 +63,7 @@ public class TestRadarServerQuery {
     verifyNumberOfDatasets(endpoint, 1);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnOneDatasetForOverlappingTimeDuration(String datasetPathPrefix)
       throws IOException, JDOMException {
@@ -71,14 +71,14 @@ public class TestRadarServerQuery {
     verifyNumberOfDatasets(endpoint, 1);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnOneDatasetForTime(String datasetPathPrefix) throws IOException, JDOMException {
     String endpoint = l2Url(datasetPathPrefix) + "?stn=KDGX&time=2014-06-02T23:52:00";
     verifyNumberOfDatasets(endpoint, 1);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnZeroDatasetsForNonExistentStation(String datasetPathPrefix)
       throws IOException, JDOMException {
@@ -86,7 +86,7 @@ public class TestRadarServerQuery {
     verifyNumberOfDatasets(endpoint, 0);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnErrorForNonOverlappingBox(String datasetPathPrefix) throws IOException, JDOMException {
     String endpoint = l2Url(datasetPathPrefix) + "?north=10&south=0&west=-100&east=-80&temporal=all";
@@ -95,28 +95,28 @@ public class TestRadarServerQuery {
     assertThat(new String(result, StandardCharsets.UTF_8)).isEqualTo("No stations found for specified coordinates.");
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnAllDatasetsForOverlappingBox(String datasetPathPrefix) throws IOException, JDOMException {
     String endpoint = l2Url(datasetPathPrefix) + "?north=50&south=30&west=-100&east=-80&temporal=all";
     verifyNumberOfDatasets(endpoint, 3);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnAllDatasetsForLonLat(String datasetPathPrefix) throws IOException, JDOMException {
     String endpoint = l2Url(datasetPathPrefix) + "?latitude=30&longitude=-90&temporal=all";
     verifyNumberOfDatasets(endpoint, 3);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnAllLevel3Datasets(String datasetPathPrefix) throws IOException, JDOMException {
     String endpoint = l3Url(datasetPathPrefix) + "?temporal=all&var=N0R&stn=UDX";
     verifyNumberOfDatasets(endpoint, 329);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnErrorWithoutVar(String datasetPathPrefix) throws IOException, JDOMException {
     String endpoint = l3Url(datasetPathPrefix) + "?temporal=all&stn=UDX";

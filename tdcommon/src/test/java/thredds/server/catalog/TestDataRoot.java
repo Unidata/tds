@@ -35,7 +35,7 @@ public class TestDataRoot {
         new Object[] {"root/foo", "root", "cdms3:bucket?key#delimiter=/", false, "cdms3:bucket?key/foo#delimiter=/"});
   }
 
-  @ParameterizedTest(name = "[{index}] {0}, {1}, {2}, {3}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}, {1}, {2}, {3}")
   @MethodSource("getTestParameters")
   public void shouldGetFileLocation(String requestPath, String rootPath, String rootLocation,
       boolean isFeatureCollection, String expectedFileLocation) {

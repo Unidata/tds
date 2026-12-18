@@ -96,7 +96,7 @@ public class TestCdmRemoteCompareHeadersP {
 
   /////////////////////////////////////////////////////////////
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void doOne(String filename) throws IOException {
     String name = filename.substring(contentRoot.length()).replace("\\", "/");

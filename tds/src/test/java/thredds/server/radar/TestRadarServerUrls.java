@@ -70,7 +70,7 @@ public class TestRadarServerUrls {
     });
   }
 
-  // @ParameterizedTest(name = "[{index}] {0}") //LOOK BAIL out
+  // @ParameterizedTest(name = "{displayName} [{index}] {0}") //LOOK BAIL out
   // @MethodSource("getTestParameters")
   public void radarRequest(String path, String query) throws Exception {
     String url = (query == null) ? path : path + "?" + query;

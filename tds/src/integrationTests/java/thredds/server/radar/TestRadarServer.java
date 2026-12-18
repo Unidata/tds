@@ -41,7 +41,7 @@ public class TestRadarServer {
 
   private static final String expectedContentType = "application/xml";
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testReadRadarXml(String path) throws IOException {
     path = TestOnLocalServer.withHttpPath(path);

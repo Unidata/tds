@@ -63,7 +63,7 @@ public class CdmrControllerTest {
     });
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void cdmRemoteRequestCapabilitiesTest(String path, int ndims, int natts, int nvars, String dataReq)
       throws Exception {
@@ -87,7 +87,7 @@ public class CdmrControllerTest {
      */
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void cdmRemoteRequestCdlTest(String path, int ndims, int natts, int nvars, String dataReq) throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "cdl");
@@ -101,7 +101,7 @@ public class CdmrControllerTest {
     result.getResponse().getDateHeader("Last-Modified");
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void cdmRemoteRequestNcmlTest(String path, int ndims, int natts, int nvars, String dataReq) throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "ncml");
@@ -126,7 +126,7 @@ public class CdmrControllerTest {
     assertEquals(nvars, hasVars);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void cdmRemoteRequestHeaderTest(String path, int ndims, int natts, int nvars, String dataReq)
       throws Exception {
@@ -146,7 +146,7 @@ public class CdmrControllerTest {
     cdmr.close();
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void cdmRemoteRequestDataTest(String path, int ndims, int natts, int nvars, String dataReq) throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "data").param("var", dataReq);

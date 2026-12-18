@@ -36,7 +36,7 @@ public class DatasetHandlerAdapterTest {
   }
 
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldGetGridDataset(String pathInfo) throws IOException {
 

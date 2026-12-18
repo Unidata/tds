@@ -116,7 +116,7 @@ public class SpatialSubsettingTest {
     gds.close();
   }
 
-  @ParameterizedTest(name = "[{index}] {0} {1} {3}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {1} {3}")
   @MethodSource("getTestParameters")
   public void shouldGetVariablesSubset(SupportedFormat format, String pathInfo, List<String> vars,
       double[] latlonRectParams) throws Exception {

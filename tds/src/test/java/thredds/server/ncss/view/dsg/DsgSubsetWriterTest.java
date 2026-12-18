@@ -162,7 +162,7 @@ public class DsgSubsetWriterTest {
         {FeatureType.STATION_PROFILE, SupportedFormat.NETCDF4, subsetParamsProfile2, "outputSubset2.ncml"}});
   }
 
-  @ParameterizedTest(name = "[{index}] {0}/{1}/{3}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}/{1}/{3}")
   @MethodSource("getTestParameters")
   public void testWrite(FeatureType wantedType, SupportedFormat format, SubsetParams subsetParams,
       String expectedResultFileName) throws Exception {

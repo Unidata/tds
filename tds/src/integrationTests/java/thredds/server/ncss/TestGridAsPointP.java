@@ -76,7 +76,7 @@ public class TestGridAsPointP {
     return result;
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void checkGridAsPointCsv(String ds, String varName, String query, Integer ntimes, Double dataVal,
       String date0) {
@@ -86,7 +86,7 @@ public class TestGridAsPointP {
     logger.debug("CSV\n{}", new String(result, StandardCharsets.UTF_8));
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void checkGridAsPointXml(String ds, String varName, String query, Integer ntimes, Double dataVal, String date0)
       throws JDOMException, IOException {
@@ -121,7 +121,7 @@ public class TestGridAsPointP {
     Assert2.assertNearlyEquals(dataVal, val);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void writeGridAsPointNetcdf(String ds, String varName, String query, Integer ntimes, Double dataVal,
       String date0) throws JDOMException, IOException {
@@ -152,7 +152,7 @@ public class TestGridAsPointP {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void checkGridAsPointNetcdf(String ds, String varName, String query, Integer ntimes, Double dataVal,
       String date0) throws JDOMException, IOException {
@@ -164,7 +164,7 @@ public class TestGridAsPointP {
   }
 
   @Disabled("TODO: fix to work with new cfpointwriters")
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void checkGridAsPointNetcdf4Extended(String ds, String varName, String query, Integer ntimes, Double dataVal,
       String date0) throws JDOMException, IOException {

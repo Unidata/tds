@@ -43,7 +43,7 @@ public class TestUTF8GetCapabilitiesEncoding {
     });
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void readCapabilities(String path, String query) {
     String endpoint = TestOnLocalServer.withHttpPath(path + "?" + query);

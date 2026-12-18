@@ -102,7 +102,7 @@ public class GridCoverageSubsettingTest {
     mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
 
-  @ParameterizedTest(name = "[{index}] {0} {1} [{3}, {4}, {5}, {6}]")
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {1} [{3}, {4}, {5}, {6}]")
   @MethodSource("getTestParameters")
   public void shouldSubsetGrid(String pathInfo, String vars, boolean isLatLon, double south, double north, double west,
       double east, Expected expect) throws Exception {

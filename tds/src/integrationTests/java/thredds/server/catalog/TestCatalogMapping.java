@@ -42,7 +42,7 @@ public class TestCatalogMapping {
     return result;
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testRead(String catPath) throws IOException {
 

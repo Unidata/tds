@@ -71,7 +71,7 @@ public class TestPointFCsubsetting {
     this.mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void getSubsettedData(SupportedFormat format) throws Exception {
     // problem is that browser wont display text/csv in line, so use tesxt/plain; see thredds.server.ncss.view

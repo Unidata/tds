@@ -100,7 +100,7 @@ public class TemporalSpaceSubsettingTest {
     mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
 
-  @ParameterizedTest(name = "[{index}] {0} {2}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {2}")
   @MethodSource("getTestParameters")
   public void shouldGetTimeRange(SupportedFormat format, int expectedLengthTimeDim, String pathInfoForTest,
       String temporal, String time, String time_window, String time_start, String time_end, String time_duration)

@@ -44,7 +44,7 @@ public class TestPathMatcher {
     matcher = new DataRootPathMatcher(null, tracker);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnLongestMatchingPath(String path, String match) {
     final String result = matcher.findLongestPathMatch(path);

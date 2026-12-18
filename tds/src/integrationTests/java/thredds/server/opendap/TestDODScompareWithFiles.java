@@ -101,7 +101,7 @@ public class TestDODScompareWithFiles {
     compareDatasets(dodsUrl, localPath, filename);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void compare(String filename) throws IOException {
     filename = StringUtil2.replace(filename, '\\', "/");

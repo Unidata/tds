@@ -56,7 +56,7 @@ public class TestDataFactory {
             FeatureType.STATION, ServiceType.CdmRemote},});
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testOpenFromDataFactory(String path, FeatureType expectFeature, ServiceType expectService)
       throws IOException {

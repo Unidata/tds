@@ -71,14 +71,14 @@ public class TestFileServer {
     return result;
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void downloadFile(String path, String type, String md5) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
     TestOnLocalServer.getContent(endpoint, 200, type);
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldHaveCorrectContent(String path, String type, String md5) throws IOException {
     final String endpoint = TestOnLocalServer.withHttpPath(path);
@@ -90,7 +90,7 @@ public class TestFileServer {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void shouldReturnHead(String path, String type, String md5) throws HTTPException {
     final String endpoint = TestOnLocalServer.withHttpPath(path);

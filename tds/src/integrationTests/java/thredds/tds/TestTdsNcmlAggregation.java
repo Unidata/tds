@@ -27,7 +27,7 @@ public class TestTdsNcmlAggregation {
     return List.of("dodsC/ExampleNcML/Agg.nc", "dodsC/S3ExampleNcML/Agg.nc");
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testAggregationExisting(String path) throws IOException {
     final String endpoint = TestOnLocalServer.withHttpPath(path);

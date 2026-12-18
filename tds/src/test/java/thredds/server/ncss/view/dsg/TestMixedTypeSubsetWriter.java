@@ -56,7 +56,7 @@ public class TestMixedTypeSubsetWriter {
     fdPoint = new CoverageAsPoint(gds, varNames, subsetParams).asFeatureDatasetPoint();
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testMixedPointTypeWithCoverageAsPoint(SupportedFormat format, String expectedResultResource)
       throws Exception {

@@ -42,7 +42,7 @@ public class TestAdminDebug {
 
   ///////////////////////////////
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testOpenHtml(String path) {
     String endpoint = urlPrefix + path;
@@ -52,7 +52,7 @@ public class TestAdminDebug {
     }
   }
 
-  @ParameterizedTest(name = "[{index}] {0}")
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
   @MethodSource("getTestParameters")
   public void testOpenHtmlFail(String path) {
     String endpoint = urlPrefix + path;
