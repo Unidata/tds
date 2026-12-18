@@ -447,6 +447,7 @@ val freshInstallTests =
     //        ...
     //        at
     // thredds.tds.TestFreshTdsInstall.shouldReturnExpectedClientCatalog(TestFreshTdsInstall.java:72)
+    // Saxon comes in through nciso-common - possibly look into replacing the use of saxon upstream
     systemProperty(
       "javax.xml.transform.TransformerFactory",
       "com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl",
