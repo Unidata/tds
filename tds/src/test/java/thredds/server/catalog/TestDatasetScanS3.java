@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 1998-2023 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.catalog;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.Catalog;
@@ -14,7 +14,7 @@ import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TestDatasetScanS3 {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());

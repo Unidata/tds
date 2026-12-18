@@ -1,14 +1,11 @@
 package thredds.server.cdmremote;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -20,6 +17,8 @@ import thredds.mock.web.MockTdsContextLoader;
 import thredds.util.ContentType;
 import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 import java.lang.invoke.MethodHandles;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /**
  * Single problems in cdmremote testing
@@ -27,7 +26,7 @@ import java.lang.invoke.MethodHandles;
  * @author caron
  * @since 10/29/13
  */
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
@@ -41,13 +40,13 @@ public class CdmRemoteProblemsTest {
   // private String path = "/cdmremote/testStationFeatureCollection/files/Surface_METAR_20060325_0000.nc";
   private String path = "/cdmremote/testBuoyFeatureCollection/files/Surface_Buoy_20130804_0000.nc";
 
-  @Before
+  @BeforeEach
   public void setup() {
     this.mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void cdmRemoteRequestCapabilitiesTest() throws Exception {
     System.out.printf("Path = %s%n", path);
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "capabilities");

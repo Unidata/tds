@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2025-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -39,10 +39,11 @@ dependencies {
 
   testImplementation(tdsLibs.google.truth)
 
-  testCompileOnly(tdsLibs.junit4)
+  testImplementation(tdsLibs.junit.jupiterApi)
+  testImplementation(tdsLibs.junit.jupiterParams)
 
-  testRuntimeOnly(tdsLibs.junit5.platformLauncher)
-  testRuntimeOnly(tdsLibs.junit5.vintageEngine)
+  testRuntimeOnly(tdsLibs.junit.platformLauncher)
+  testRuntimeOnly(tdsLibs.junit.jupiterEngine)
   testRuntimeOnly(tdsLibs.logback.classic)
 }
 

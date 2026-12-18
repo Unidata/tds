@@ -3,10 +3,8 @@ package thredds.server.services;
 
 import java.nio.charset.StandardCharsets;
 import org.apache.http.HttpStatus;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -22,12 +20,10 @@ import java.util.List;
  * @author caron
  * @since 6/24/2015
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestMetadataService {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
 
     List<Object[]> result = new ArrayList<>(10);
@@ -44,24 +40,18 @@ public class TestMetadataService {
 
   private static final boolean show = true;
 
-  String url;
-  int[] statusCodes;
-
-  public TestMetadataService(String url, int[] statusCodes) {
-    this.url = url;
-    this.statusCodes = statusCodes;
-  }
-
-  @Test
-  public void testOpenXml() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testOpenXml(String url, int[] statusCodes) {
     String endpoint = TestOnLocalServer.withHttpPath(url + "&accept=xml");
     byte[] response = TestOnLocalServer.getContent(endpoint, statusCodes, ContentType.xml);
     if (show && response != null)
       System.out.printf("%s%n", new String(response, StandardCharsets.UTF_8));
   }
 
-  @Test
-  public void testOpenHtml() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testOpenHtml(String url, int[] statusCodes) {
     String endpoint = TestOnLocalServer.withHttpPath(url);
     byte[] response = TestOnLocalServer.getContent(endpoint, statusCodes, ContentType.html);
     if (show && response != null)

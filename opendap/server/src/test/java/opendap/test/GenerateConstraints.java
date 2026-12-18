@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -14,11 +14,10 @@ import opendap.dap.*;
 import opendap.dap.parsers.*;
 import java.util.*;
 import java.io.*;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
 
 // Generate random constraints
-@Ignore("TODO: This test class is not currently doing anything other than rerunning TestCeParser")
+@Disabled("TODO: This test class is not currently doing anything other than rerunning TestCeParser")
 public class GenerateConstraints extends TestCeParser {
   ////////////////////////////////////////////////// "
   // Define the constraint pieces for generating"

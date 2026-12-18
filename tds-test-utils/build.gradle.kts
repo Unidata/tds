@@ -16,5 +16,5 @@ dependencies {
   implementation(tdsLibs.ucar.cdmTestUtils)
   implementation(tdsLibs.ucar.httpservices)
 
-  compileOnly(tdsLibs.junit4)
+  compileOnly(tdsLibs.junit.jupiterApi)
 }

@@ -1,14 +1,13 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.opendap;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -32,15 +31,13 @@ import java.util.List;
  * compare files served through netcdf-DODS server.
  */
 
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestDODScompareWithFiles {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   static boolean showCompare = false, showEach = false, compareData = false;
   static String contentRoot = TestDir.cdmUnitTestDir;
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
 
     List<Object[]> result = new ArrayList<Object[]>(20);
@@ -63,11 +60,6 @@ public class TestDODScompareWithFiles {
   }
 
 
-  public TestDODScompareWithFiles(String filename) {
-    this.filename = filename;
-  }
-
-  String filename;
   int fail = 0;
   int success = 0;
 
@@ -106,18 +98,19 @@ public class TestDODScompareWithFiles {
     String filename = "conventions/coards/inittest24.QRIDV07200.ncml";
     String dodsUrl = TestOnLocalServer.withHttpPath(path + filename);
     String localPath = contentRoot + filename;
-    compareDatasets(dodsUrl, localPath);
+    compareDatasets(dodsUrl, localPath, filename);
   }
 
-  @Test
-  public void compare() throws IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void compare(String filename) throws IOException {
     filename = StringUtil2.replace(filename, '\\', "/");
     String dodsUrl = TestOnLocalServer.withHttpPath(path + filename);
     String localPath = contentRoot + filename;
-    compareDatasets(dodsUrl, localPath);
+    compareDatasets(dodsUrl, localPath, filename);
   }
 
-  private void compareDatasets(String dodsUrl, String localPath) throws IOException {
+  private void compareDatasets(String dodsUrl, String localPath, String filename) throws IOException {
     System.out.printf("--Compare %s to %s%n", localPath, dodsUrl);
     try (NetcdfDataset ncfile = NetcdfDatasets.openDataset(localPath);
         NetcdfDataset ncremote = NetcdfDatasets.openDataset(dodsUrl)) {
@@ -132,7 +125,7 @@ public class TestDODScompareWithFiles {
       } else {
         success++;
       }
-      Assert.assertTrue(localPath + " != " + dodsUrl, ok);
+      Assertions.assertTrue(ok, localPath + " != " + dodsUrl);
     }
   }
 

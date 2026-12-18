@@ -7,12 +7,12 @@ package thredds.server.catalog.tracker;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static thredds.server.catalog.tracker.TestDatasetTrackerDiskPersistedCache.SPELLINGS;
 import static thredds.server.catalog.tracker.TestDatasetTrackerDiskPersistedCache.restrictedDataset;
 
 import java.util.Set;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import thredds.client.catalog.ServiceType;
 
 public class TestDatasetTrackerInMem {

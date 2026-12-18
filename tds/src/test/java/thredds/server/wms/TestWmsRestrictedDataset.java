@@ -10,19 +10,19 @@ import static com.google.common.truth.Truth.assertThat;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
 import thredds.mock.web.MockTdsContextLoader;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /** A restricted dataset must be authorized on every WMS request, including requests using a cached catalogue. */
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
@@ -34,12 +34,12 @@ public class TestWmsRestrictedDataset {
 
   private final ThreddsWmsServlet threddsWmsServlet = new ThreddsWmsServlet();
 
-  @Before
+  @BeforeEach
   public void resetCacheBeforeTest() {
     ThreddsWmsServlet.resetCache();
   }
 
-  @After
+  @AfterEach
   public void resetCacheAfterTest() {
     ThreddsWmsServlet.resetCache();
   }

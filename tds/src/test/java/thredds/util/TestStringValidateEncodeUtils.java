@@ -1,14 +1,14 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.util;
 
 
-import org.junit.*;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import java.io.File;
 import java.lang.invoke.MethodHandles;
 
@@ -27,38 +27,38 @@ public class TestStringValidateEncodeUtils {
     String end = "ol string";
 
     // The following should be valid single-line strings.
-    assertTrue("Invalid string when no extra character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + end));
-    assertTrue("Invalid string when [Latin small letter eth] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\u00F0' + end));
-    assertTrue("Invalid string when [space] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + ' ' + end));
-    assertTrue("Invalid string when [File.pathSeparatorChar] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + File.pathSeparatorChar + end));
-    assertTrue("Invalid string when [less than] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '<' + end));
-    assertTrue("Invalid string when [greater than] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '>' + end));
-    assertTrue("Invalid string when [ampersand] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '&' + end));
-    assertTrue("Invalid string when [backslash] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\\' + end));
-    assertTrue("Invalid string when [up directory path] string inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + "/../" + end));
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + end),
+        "Invalid string when no extra character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + '\u00F0' + end),
+        "Invalid string when [Latin small letter eth] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + ' ' + end),
+        "Invalid string when [space] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + File.pathSeparatorChar + end),
+        "Invalid string when [File.pathSeparatorChar] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + '<' + end),
+        "Invalid string when [less than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + '>' + end),
+        "Invalid string when [greater than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + '&' + end),
+        "Invalid string when [ampersand] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + '\\' + end),
+        "Invalid string when [backslash] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validSingleLineString(begin + "/../" + end),
+        "Invalid string when [up directory path] string inserted.");
 
     // The following should be invalid single-line strings.
-    assertFalse("Invalid string when [line feed] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\n' + end));
-    assertFalse("Invalid string when [carriage return] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\r' + end));
-    assertFalse("Invalid string when [tab] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\t' + end));
-    assertFalse("Invalid string when [line separator] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\u2028' + end));
-    assertFalse("Invalid string when [paragraph separator] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\u2029' + end));
-    assertFalse("Valid string when [bell] character inserted.",
-        StringValidateEncodeUtils.validSingleLineString(begin + '\u0007' + end));
+    assertFalse(StringValidateEncodeUtils.validSingleLineString(begin + '\n' + end),
+        "Invalid string when [line feed] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validSingleLineString(begin + '\r' + end),
+        "Invalid string when [carriage return] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validSingleLineString(begin + '\t' + end),
+        "Invalid string when [tab] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validSingleLineString(begin + '\u2028' + end),
+        "Invalid string when [line separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validSingleLineString(begin + '\u2029' + end),
+        "Invalid string when [paragraph separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validSingleLineString(begin + '\u0007' + end),
+        "Valid string when [bell] character inserted.");
   }
 
   @Test
@@ -67,35 +67,35 @@ public class TestStringValidateEncodeUtils {
     String end = "ol/path";
 
     // The following should be valid file path strings.
-    assertTrue("Invalid path when no extra character inserted.", StringValidateEncodeUtils.validPath(begin + end));
-    assertTrue("Invalid path when [Latin small letter eth] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '\u00F0' + end));
-    assertTrue("Invalid path when [space] character inserted.", StringValidateEncodeUtils.validPath(begin + ' ' + end));
-    assertTrue("Invalid path when [java.io.File.pathSeparatorChar] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + File.pathSeparatorChar + end));
-    assertTrue("Invalid path when [less than] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '<' + end));
-    assertTrue("Invalid path when [greater than] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '>' + end));
-    assertTrue("Invalid path when [ampersand] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '&' + end));
-    assertTrue("Invalid path when [backslash] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '\\' + end));
+    assertTrue(StringValidateEncodeUtils.validPath(begin + end), "Invalid path when no extra character inserted.");
+    assertTrue(StringValidateEncodeUtils.validPath(begin + '\u00F0' + end),
+        "Invalid path when [Latin small letter eth] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validPath(begin + ' ' + end), "Invalid path when [space] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validPath(begin + File.pathSeparatorChar + end),
+        "Invalid path when [java.io.File.pathSeparatorChar] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validPath(begin + '<' + end),
+        "Invalid path when [less than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validPath(begin + '>' + end),
+        "Invalid path when [greater than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validPath(begin + '&' + end),
+        "Invalid path when [ampersand] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validPath(begin + '\\' + end),
+        "Invalid path when [backslash] character inserted.");
 
     // The following should be invalid file path strings.
-    assertFalse("Valid path when [up directory path] string inserted.",
-        StringValidateEncodeUtils.validPath(begin + "/../" + end));
-    assertFalse("Valid path when [line feed] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '\n' + end));
-    assertFalse("Valid path when [carriage return] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '\r' + end));
-    assertFalse("Valid path when [tab] character inserted.", StringValidateEncodeUtils.validPath(begin + '\t' + end));
-    assertFalse("Valid path when [line separator] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '\u2028' + end));
-    assertFalse("Valid path when [paragraph separator] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '\u2029' + end));
-    assertFalse("Valid string when [bell] character inserted.",
-        StringValidateEncodeUtils.validPath(begin + '\u0007' + end));
+    assertFalse(StringValidateEncodeUtils.validPath(begin + "/../" + end),
+        "Valid path when [up directory path] string inserted.");
+    assertFalse(StringValidateEncodeUtils.validPath(begin + '\n' + end),
+        "Valid path when [line feed] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validPath(begin + '\r' + end),
+        "Valid path when [carriage return] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validPath(begin + '\t' + end), "Valid path when [tab] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validPath(begin + '\u2028' + end),
+        "Valid path when [line separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validPath(begin + '\u2029' + end),
+        "Valid path when [paragraph separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validPath(begin + '\u0007' + end),
+        "Valid string when [bell] character inserted.");
   }
 
   @Test
@@ -104,37 +104,37 @@ public class TestStringValidateEncodeUtils {
     String end = "ol/path";
 
     // The following should be valid file path strings.
-    assertTrue("Invalid path when no extra character inserted.", StringValidateEncodeUtils.validFilePath(begin + end));
-    assertTrue("Invalid path when [Latin small letter eth] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\u00F0' + end));
-    assertTrue("Invalid path when [space] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + ' ' + end));
-    assertTrue("Invalid path when [less than] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '<' + end));
-    assertTrue("Invalid path when [greater than] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '>' + end));
-    assertTrue("Invalid path when [ampersand] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '&' + end));
-    assertTrue("Invalid path when [backslash] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\\' + end));
+    assertTrue(StringValidateEncodeUtils.validFilePath(begin + end), "Invalid path when no extra character inserted.");
+    assertTrue(StringValidateEncodeUtils.validFilePath(begin + '\u00F0' + end),
+        "Invalid path when [Latin small letter eth] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validFilePath(begin + ' ' + end),
+        "Invalid path when [space] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validFilePath(begin + '<' + end),
+        "Invalid path when [less than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validFilePath(begin + '>' + end),
+        "Invalid path when [greater than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validFilePath(begin + '&' + end),
+        "Invalid path when [ampersand] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validFilePath(begin + '\\' + end),
+        "Invalid path when [backslash] character inserted.");
 
     // The following should be invalid file path strings.
-    assertFalse("Valid path when [java.io.File.pathSeparatorChar] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + File.pathSeparatorChar + end));
-    assertFalse("Valid path when [up directory path] string inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + "/../" + end));
-    assertFalse("Valid path when [line feed] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\n' + end));
-    assertFalse("Valid path when [carriage return] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\r' + end));
-    assertFalse("Valid path when [tab] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\t' + end));
-    assertFalse("Valid path when [line separator] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\u2028' + end));
-    assertFalse("Valid path when [paragraph separator] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\u2029' + end));
-    assertFalse("Valid string when [bell] character inserted.",
-        StringValidateEncodeUtils.validFilePath(begin + '\u0007' + end));
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + File.pathSeparatorChar + end),
+        "Valid path when [java.io.File.pathSeparatorChar] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + "/../" + end),
+        "Valid path when [up directory path] string inserted.");
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + '\n' + end),
+        "Valid path when [line feed] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + '\r' + end),
+        "Valid path when [carriage return] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + '\t' + end),
+        "Valid path when [tab] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + '\u2028' + end),
+        "Valid path when [line separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + '\u2029' + end),
+        "Valid path when [paragraph separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validFilePath(begin + '\u0007' + end),
+        "Valid string when [bell] character inserted.");
   }
 
   @Test
@@ -143,37 +143,37 @@ public class TestStringValidateEncodeUtils {
     String end = "ol/path";
 
     // The following should be valid file path strings.
-    assertTrue("Invalid path when no extra character inserted.", StringValidateEncodeUtils.validUriString(begin + end));
-    assertTrue("Invalid path when [Latin small letter eth] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\u00F0' + end));
-    assertTrue("Invalid path when [space] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + ' ' + end));
-    assertTrue("Invalid path when [less than] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '<' + end));
-    assertTrue("Invalid path when [greater than] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '>' + end));
-    assertTrue("Invalid path when [ampersand] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '&' + end));
-    assertTrue("Invalid path when [backslash] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\\' + end));
-    assertTrue("Invalid path when [java.io.File.pathSeparatorChar] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + File.pathSeparatorChar + end));
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + end), "Invalid path when no extra character inserted.");
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + '\u00F0' + end),
+        "Invalid path when [Latin small letter eth] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + ' ' + end),
+        "Invalid path when [space] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + '<' + end),
+        "Invalid path when [less than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + '>' + end),
+        "Invalid path when [greater than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + '&' + end),
+        "Invalid path when [ampersand] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + '\\' + end),
+        "Invalid path when [backslash] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validUriString(begin + File.pathSeparatorChar + end),
+        "Invalid path when [java.io.File.pathSeparatorChar] character inserted.");
 
     // The following should be invalid file path strings.
-    assertFalse("Valid path when [up directory path] string inserted.",
-        StringValidateEncodeUtils.validUriString(begin + "/../" + end));
-    assertFalse("Valid path when [line feed] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\n' + end));
-    assertFalse("Valid path when [carriage return] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\r' + end));
-    assertFalse("Valid path when [tab] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\t' + end));
-    assertFalse("Valid path when [line separator] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\u2028' + end));
-    assertFalse("Valid path when [paragraph separator] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\u2029' + end));
-    assertFalse("Valid string when [bell] character inserted.",
-        StringValidateEncodeUtils.validUriString(begin + '\u0007' + end));
+    assertFalse(StringValidateEncodeUtils.validUriString(begin + "/../" + end),
+        "Valid path when [up directory path] string inserted.");
+    assertFalse(StringValidateEncodeUtils.validUriString(begin + '\n' + end),
+        "Valid path when [line feed] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validUriString(begin + '\r' + end),
+        "Valid path when [carriage return] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validUriString(begin + '\t' + end),
+        "Valid path when [tab] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validUriString(begin + '\u2028' + end),
+        "Valid path when [line separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validUriString(begin + '\u2029' + end),
+        "Valid path when [paragraph separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validUriString(begin + '\u0007' + end),
+        "Valid string when [bell] character inserted.");
   }
 
   @Test
@@ -182,37 +182,37 @@ public class TestStringValidateEncodeUtils {
     String end = "ol/path";
 
     // The following should be valid file path strings.
-    assertTrue("Invalid path when no extra character inserted.", StringValidateEncodeUtils.validIdString(begin + end));
-    assertTrue("Invalid path when [Latin small letter eth] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\u00F0' + end));
-    assertTrue("Valid path when [java.io.File.pathSeparatorChar] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + File.pathSeparatorChar + end));
-    assertTrue("Valid path when [ampersand] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '&' + end));
-    assertTrue("Valid path when [less than] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '<' + end));
-    assertTrue("Valid path when [greater than] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '>' + end));
-    assertTrue("Valid path when [backslash] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\\' + end));
-    assertTrue("Valid path when [up directory path] string inserted.",
-        StringValidateEncodeUtils.validIdString(begin + "/../" + end));
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + end), "Invalid path when no extra character inserted.");
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + '\u00F0' + end),
+        "Invalid path when [Latin small letter eth] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + File.pathSeparatorChar + end),
+        "Valid path when [java.io.File.pathSeparatorChar] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + '&' + end),
+        "Valid path when [ampersand] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + '<' + end),
+        "Valid path when [less than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + '>' + end),
+        "Valid path when [greater than] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + '\\' + end),
+        "Valid path when [backslash] character inserted.");
+    assertTrue(StringValidateEncodeUtils.validIdString(begin + "/../" + end),
+        "Valid path when [up directory path] string inserted.");
 
     // The following should be invalid file path strings.
-    assertFalse("Valid path when [space] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + ' ' + end));
-    assertFalse("Valid path when [line feed] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\n' + end));
-    assertFalse("Valid path when [carriage return] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\r' + end));
-    assertFalse("Valid path when [tab] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\t' + end));
-    assertFalse("Valid path when [line separator] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\u2028' + end));
-    assertFalse("Valid path when [paragraph separator] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\u2029' + end));
-    assertFalse("Valid string when [bell] character inserted.",
-        StringValidateEncodeUtils.validIdString(begin + '\u0007' + end));
+    assertFalse(StringValidateEncodeUtils.validIdString(begin + ' ' + end),
+        "Valid path when [space] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validIdString(begin + '\n' + end),
+        "Valid path when [line feed] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validIdString(begin + '\r' + end),
+        "Valid path when [carriage return] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validIdString(begin + '\t' + end),
+        "Valid path when [tab] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validIdString(begin + '\u2028' + end),
+        "Valid path when [line separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validIdString(begin + '\u2029' + end),
+        "Valid path when [paragraph separator] character inserted.");
+    assertFalse(StringValidateEncodeUtils.validIdString(begin + '\u0007' + end),
+        "Valid string when [bell] character inserted.");
   }
 
   @Test
@@ -330,7 +330,7 @@ public class TestStringValidateEncodeUtils {
     assertEquals("%e0%a4%81", StringValidateEncodeUtils.unicodeCodePoint2PercentHexString(2305, "UTF-8"));
   }
 
-  @Test(expected = IllegalArgumentException.class)
+  @Test
   public void testUnicodeCodePoint2PercentHexStringOnInvalidCodePoint() {
     // From "Invalid code points" section of the UTF-8 Wikipedia article
     // (http://en.wikipedia.org/wiki/UTF-8#Invalid_code_points):
@@ -348,7 +348,8 @@ public class TestStringValidateEncodeUtils {
 
     // U+D800 (decimal code point: 55296) - a UTF-16 surrogate (U+D800 - U+DFFF)
     // Not a valid unicode code point. Expect an IllegalArgumentException
-    StringValidateEncodeUtils.unicodeCodePoint2PercentHexString(55296, "UTF-8");
+    assertThrows(IllegalArgumentException.class,
+        () -> StringValidateEncodeUtils.unicodeCodePoint2PercentHexString(55296, "UTF-8"));
     // try {
     // assertNotNull( StringValidateEncodeUtils.unicodeCodePoint2PercentHexString( 55296, "UTF-8" ) );
     // } catch ( IllegalArgumentException e ) {

@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.util.Arrays;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 import ucar.ma2.Array;
 import ucar.nc2.NetcdfFile;

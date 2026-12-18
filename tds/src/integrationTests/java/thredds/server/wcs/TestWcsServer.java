@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -13,11 +13,9 @@ import org.jdom2.filter.Filters;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.xpath.XPathExpression;
 import org.jdom2.xpath.XPathFactory;
-import org.junit.Assert;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -46,17 +44,17 @@ import java.util.ArrayList;
 import java.util.Formatter;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /** Test WCS server */
 
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestWcsServer {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Rule
-  public TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
   static final boolean showContent = false;
 
   private final Namespace NS_WCS = Namespace.getNamespace("wcs", "http://www.opengis.net/wcs");
@@ -100,7 +98,7 @@ public class TestWcsServer {
       logger.debug(" {}=={}", elem.getName(), elem.getValue());
       names.add(elem.getValue());
     }
-    Assert.assertEquals(7, names.size());
+    Assertions.assertEquals(7, names.size());
     assert names.contains("Relative_humidity_height_above_ground");
     assert names.contains("Pressure_reduced_to_MSL");
   }
@@ -151,39 +149,39 @@ public class TestWcsServer {
       DtCoverageDataset dt = getDtCoverageDataset(nf);
       Formatter errlog = new Formatter();
       FeatureDatasetCoverage cdc = DtCoverageAdapter.factory(dt, errlog);
-      Assert.assertNotNull(errlog.toString(), cdc);
-      Assert.assertEquals(1, cdc.getCoverageCollections().size());
+      Assertions.assertNotNull(cdc, errlog.toString());
+      Assertions.assertEquals(1, cdc.getCoverageCollections().size());
       CoverageCollection cd = cdc.getCoverageCollections().get(0);
       assertNotNull(cd);
 
       Coverage cov = cd.findCoverage("sst");
-      assertNotNull("sst", cov);
+      assertNotNull(cov, "sst");
 
       CoverageCoordSys csys = cov.getCoordSys();
-      assertNotNull("csys", csys);
+      assertNotNull(csys, "csys");
 
       CoverageCoordAxis1D time = (CoverageCoordAxis1D) csys.getAxis(AxisType.Time);
-      assertNotNull("time", time);
-      Assert.assertEquals(1, time.getNcoords());
+      assertNotNull(time, "time");
+      Assertions.assertEquals(1, time.getNcoords());
       CalendarDate date = time.makeDate(time.getCoordMidpoint(0));
       logger.debug("date = {}", date);
       CalendarDate expected = CalendarDate.parseISOformat(Calendar.gregorian.toString(), "2002-12-01T00:00:00Z"); // CF
                                                                                                                   // i
                                                                                                                   // guess
-      Assert.assertEquals(expected.getMillis(), date.getMillis());
-      Assert.assertEquals(expected.getCalendar(), date.getCalendar());
-      Assert.assertEquals(expected, date);
+      Assertions.assertEquals(expected.getMillis(), date.getMillis());
+      Assertions.assertEquals(expected.getCalendar(), date.getCalendar());
+      Assertions.assertEquals(expected, date);
 
       HorizCoordSys hcs = csys.getHorizCoordSys();
       CoverageCoordAxis1D xaxis = hcs.getXAxis();
-      Assert.assertEquals(291, xaxis.getNcoords());
+      Assertions.assertEquals(291, xaxis.getNcoords());
       Assert2.assertNearlyEquals(10.5, xaxis.getCoordMidpoint(0));
       Assert2.assertNearlyEquals(300.5, xaxis.getEndValue()); // LOOK is that ok? BB = 10-300: its just catching the
                                                               // edge
       Assert2.assertNearlyEquals(1.0, xaxis.getResolution());
 
       CoverageCoordAxis1D yaxis = hcs.getYAxis();
-      Assert.assertEquals(81, yaxis.getNcoords());
+      Assertions.assertEquals(81, yaxis.getNcoords());
       Assert2.assertNearlyEquals(79.5, yaxis.getCoordMidpoint(0));
       Assert2.assertNearlyEquals(-.5, yaxis.getEndValue()); // LOOK is that ok? BB = 0-80: its just catching the edge
       Assert2.assertNearlyEquals(-1.0, yaxis.getResolution());
@@ -195,7 +193,7 @@ public class TestWcsServer {
     String endpoint = TestOnLocalServer.withHttpPath(
         dataset2 + "&request=GetCoverage&COVERAGE=sst&BBOX=10,0.01,299.99,80&TIME=2002-12-01T00:00:00Z&FORMAT=NetCDF3");
 
-    File tempFile = tempFolder.newFile();
+    File tempFile = File.createTempFile("temp", null, tempFolder);
     logger.debug("write to {}", tempFile.getAbsolutePath());
 
     TestOnLocalServer.saveContentToFile(endpoint, 200, ContentType.netcdf, tempFile);
@@ -206,7 +204,7 @@ public class TestWcsServer {
     String endpoint =
         TestOnLocalServer.withHttpPath(dataset1 + "&request=GetCoverage&COVERAGE=Temperature&FORMAT=NetCDF3");
 
-    File tempFile = tempFolder.newFile();
+    File tempFile = File.createTempFile("temp", null, tempFolder);
     logger.debug("write to {}", tempFile.getAbsolutePath());
 
     TestOnLocalServer.saveContentToFile(endpoint, 200, ContentType.netcdf, tempFile);
@@ -217,7 +215,7 @@ public class TestWcsServer {
     String endpoint =
         TestOnLocalServer.withHttpPath(dataset1 + "&request=GetCoverage&COVERAGE=Temperature&FORMAT=Geotiff");
 
-    File tempFile = tempFolder.newFile();
+    File tempFile = File.createTempFile("temp", null, tempFolder);
     logger.debug("write to {}", tempFile.getAbsolutePath());
 
     TestOnLocalServer.getContent(endpoint, 400);
@@ -235,34 +233,34 @@ public class TestWcsServer {
       DtCoverageDataset dt = getDtCoverageDataset(nf);
       Formatter errlog = new Formatter();
       FeatureDatasetCoverage cdc = DtCoverageAdapter.factory(dt, errlog);
-      Assert.assertNotNull(errlog.toString(), cdc);
-      Assert.assertEquals(1, cdc.getCoverageCollections().size());
+      Assertions.assertNotNull(cdc, errlog.toString());
+      Assertions.assertEquals(1, cdc.getCoverageCollections().size());
       CoverageCollection cd = cdc.getCoverageCollections().get(0);
       assertNotNull(cd);
 
       Coverage cov = cd.findCoverage("Temperature");
-      assertNotNull("Temperature", cov);
+      assertNotNull(cov, "Temperature");
 
       CoverageCoordSys csys = cov.getCoordSys();
-      assertNotNull("csys", csys);
+      assertNotNull(csys, "csys");
 
       CoverageCoordAxis1D time = (CoverageCoordAxis1D) csys.getAxis(AxisType.Time);
-      assertNotNull("time", time);
-      Assert.assertEquals(1, time.getNcoords());
+      assertNotNull(time, "time");
+      Assertions.assertEquals(1, time.getNcoords());
       CalendarDate date = time.makeDate(time.getCoordMidpoint(0));
       logger.debug("date = {}", date);
-      Assert.assertEquals(date, CalendarDate.parseISOformat(null, "2012-04-19T00:00:00Z"));
+      Assertions.assertEquals(date, CalendarDate.parseISOformat(null, "2012-04-19T00:00:00Z"));
 
       CoverageCoordAxis1D vert = (CoverageCoordAxis1D) csys.getZAxis();
-      assertNotNull("vert", vert);
-      Assert.assertEquals(1, vert.getNcoords());
+      assertNotNull(vert, "vert");
+      Assertions.assertEquals(1, vert.getNcoords());
       double vertCoord = vert.getCoordMidpoint(0);
       logger.debug("date = {}", date);
       Assert2.assertNearlyEquals(800.0, vertCoord);
     }
   }
 
-  @org.junit.Test
+  @Test
   public void testFmrc() throws IOException {
     String endpoint = TestOnLocalServer.withHttpPath("wcs/testNAMfmrc/NAM_FMRC_best.ncd");
     showGetCapabilities(endpoint);

@@ -1,14 +1,13 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.catalog;
 
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.Catalog;
@@ -35,7 +34,7 @@ import java.lang.invoke.MethodHandles;
  * @author caron
  * @since Sep 24, 2010
  */
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestTdsFmrc {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -56,20 +55,20 @@ public class TestTdsFmrc {
       GridDataset gds = (GridDataset) dataResult.featureDataset;
       String gridName = "Total_cloud_cover";
       VariableSimpleIF vs = gds.getDataVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
       GridDatatype grid = gds.findGridByShortName(gridName);
-      Assert.assertNotNull(gridName, grid);
-      Assert.assertArrayEquals(new int[] {8, 103, 108}, grid.getShape());
+      Assertions.assertNotNull(grid, gridName);
+      Assertions.assertArrayEquals(new int[] {8, 103, 108}, grid.getShape());
 
       GridCoordSystem gcs = grid.getCoordinateSystem();
-      Assert.assertNotNull(gcs);
+      Assertions.assertNotNull(gcs);
       assert null == gcs.getVerticalAxis();
 
       CoordinateAxis time = gcs.getTimeAxis();
       assert time != null;
-      Assert.assertNotNull("time axis", time);
-      Assert.assertEquals(8, time.getSize());
+      Assertions.assertNotNull(time, "time axis");
+      Assertions.assertEquals(8, time.getSize());
       double[] want = new double[] {3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0};
       CompareNetcdf2 cn = new CompareNetcdf2();
       assert cn.compareData("time", time.read(), Array.makeFromJavaArray(want), false);
@@ -93,7 +92,7 @@ public class TestTdsFmrc {
   }
 
   @Test
-  @Ignore("FMRC regular, not orthogonal")
+  @Disabled("FMRC regular, not orthogonal")
   public void testFmrcTwoD() throws IOException {
     String catalog = "/catalog/testNAMfmrc/catalog.xml";
     Catalog cat = TdsLocalCatalog.open(catalog);
@@ -104,32 +103,32 @@ public class TestTdsFmrc {
 
     DataFactory fac = new DataFactory();
     try (DataFactory.Result dataResult = fac.openFeatureDataset(ds, null)) {
-      Assert.assertTrue(dataResult.errLog.toString(), !dataResult.fatalError);
-      Assert.assertNotNull(dataResult.featureDataset);
+      Assertions.assertTrue(!dataResult.fatalError, dataResult.errLog.toString());
+      Assertions.assertNotNull(dataResult.featureDataset);
 
       FeatureDatasetCoverage gds = (FeatureDatasetCoverage) dataResult.featureDataset;
       String gridName = "Total_cloud_cover";
       VariableSimpleIF vs = gds.getDataVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
-      Assert.assertEquals(1, gds.getCoverageCollections().size());
+      Assertions.assertEquals(1, gds.getCoverageCollections().size());
       CoverageCollection cc = gds.getCoverageCollections().get(0);
       Coverage grid = cc.findCoverage(gridName);
-      Assert.assertNotNull(gridName, grid);
+      Assertions.assertNotNull(grid, gridName);
 
       CoverageCoordSys gcs = grid.getCoordSys();
-      Assert.assertNotNull(gcs);
-      Assert.assertNull(gcs.getZAxis());
+      Assertions.assertNotNull(gcs);
+      Assertions.assertNull(gcs.getZAxis());
 
       CoverageCoordAxis time = gcs.getTimeAxis();
-      Assert.assertNotNull(time);
-      Assert.assertNotNull("time axis", time);
-      Assert.assertEquals(8, time.getNcoords());
+      Assertions.assertNotNull(time);
+      Assertions.assertNotNull(time, "time axis");
+      Assertions.assertEquals(8, time.getNcoords());
       double[] want = new double[] {3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0};
       CompareNetcdf2 cn = new CompareNetcdf2();
       assert cn.compareData("time", time.getCoordsAsArray(), Array.makeFromJavaArray(want), false);
 
-      Assert.assertArrayEquals(new int[] {4, 2, 103, 108}, grid.getShape());
+      Assertions.assertArrayEquals(new int[] {4, 2, 103, 108}, grid.getShape());
     }
   }
 

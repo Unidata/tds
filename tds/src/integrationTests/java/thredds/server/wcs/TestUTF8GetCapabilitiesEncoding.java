@@ -1,16 +1,14 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.wcs;
 
 import org.jdom2.input.SAXBuilder;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -33,12 +31,10 @@ import java.util.Collection;
  * @author caron
  * @since 11/7/13
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestUTF8GetCapabilitiesEncoding {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static Collection<Object[]> getTestParameters() {
     return Arrays.asList(new Object[][] {{"/wcs/scanCdmUnitTests/tds/ncep/GFS_Global_2p5deg_20100602_1200.grib2",
         "service=WCS&version=1.0.0&request=GetCapabilities"},
@@ -47,15 +43,9 @@ public class TestUTF8GetCapabilitiesEncoding {
     });
   }
 
-  String path, query;
-
-  public TestUTF8GetCapabilitiesEncoding(String path, String query) {
-    this.path = path;
-    this.query = query;
-  }
-
-  @Test
-  public void readCapabilities() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void readCapabilities(String path, String query) {
     String endpoint = TestOnLocalServer.withHttpPath(path + "?" + query);
     System.out.printf("GetCapabilities req = '%s'%n", endpoint);
 
@@ -63,7 +53,7 @@ public class TestUTF8GetCapabilitiesEncoding {
       HTTPMethod method = HTTPFactory.Get(session);
       int statusCode = method.execute();
 
-      Assert.assertEquals(200, statusCode);
+      Assertions.assertEquals(200, statusCode);
       byte[] content = method.getResponseAsBytes();
       assert content.length > 1000;
       System.out.printf("content='%s'%n", new String(content, "UTF-8"));

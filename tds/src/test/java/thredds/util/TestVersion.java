@@ -5,10 +5,10 @@
 
 package thredds.util;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.server.wcs.Version;
@@ -81,20 +81,18 @@ public class TestVersion {
   }
 
   private void compareToEqualExpected(Version v1, Version v2) {
-    assertTrue("Version(\"" + v1.getVersionString() + "\") NOT equal to Version(\"" + v2.getVersionString() + "\").",
-        v1.compareTo(v2) == 0);
+    assertTrue(v1.compareTo(v2) == 0,
+        "Version(\"" + v1.getVersionString() + "\") NOT equal to Version(\"" + v2.getVersionString() + "\").");
   }
 
   private void compareToGreaterThanExpected(Version v1, Version v2) {
-    assertTrue(
-        "Version(\"" + v1.getVersionString() + "\") NOT greater than to Version(\"" + v2.getVersionString() + "\").",
-        v1.compareTo(v2) > 0);
+    assertTrue(v1.compareTo(v2) > 0,
+        "Version(\"" + v1.getVersionString() + "\") NOT greater than to Version(\"" + v2.getVersionString() + "\").");
   }
 
   private void compareToLessThanExpected(Version v1, Version v2) {
-    assertTrue(
-        "Version(\"" + v1.getVersionString() + "\") NOT less than to Version(\"" + v2.getVersionString() + "\").",
-        v1.compareTo(v2) < 0);
+    assertTrue(v1.compareTo(v2) < 0,
+        "Version(\"" + v1.getVersionString() + "\") NOT less than to Version(\"" + v2.getVersionString() + "\").");
   }
 
   private void validVersionExpected(String verStr) {

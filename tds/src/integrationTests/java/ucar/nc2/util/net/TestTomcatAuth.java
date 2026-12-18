@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -11,9 +11,8 @@ import org.apache.http.auth.Credentials;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
 import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TdsUnitTestCommon;
@@ -72,7 +71,7 @@ import java.util.List;
  * restrictAccess="containerauth"/>
  *
  */
-@Category(NotPullRequest.class)
+@NotPullRequest
 public class TestTomcatAuth extends TdsUnitTestCommon {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -238,9 +237,9 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
         report(result, provider.counter);
       }
 
-      Assert.assertTrue("Incorrect return code: " + result.status, check(result.status));
-      Assert.assertTrue("no content", result.contents.length > 0);
-      Assert.assertTrue("Cre  dentials provider called: " + provider.counter, provider.counter == 1);
+      Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status);
+      Assertions.assertTrue(result.contents.length > 0, "no content");
+      Assertions.assertTrue(provider.counter == 1, "Cre  dentials provider called: " + provider.counter);
     }
 
     for (AuthDataBasic data : basictests) {
@@ -254,9 +253,9 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
         result = invoke(session, data.url);
         report(result, provider.counter);
       }
-      Assert.assertTrue("Incorrect return code: " + result.status, check(result.status)); // non-existence is ok
-      Assert.assertTrue("no content", result.contents.length > 0);
-      Assert.assertTrue("Credentials provider called: " + provider.counter, provider.counter == 1);
+      Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status); // non-existence is ok
+      Assertions.assertTrue(result.contents.length > 0, "no content");
+      Assertions.assertTrue(provider.counter == 1, "Credentials provider called: " + provider.counter);
     }
   }
 
@@ -270,8 +269,8 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
         result = invoke(session, data.inline());
         report(result);
       }
-      Assert.assertTrue("Incorrect return code: " + result.status, check(result.status)); // non-existence is ok
-      Assert.assertTrue("no content", result.contents.length > 0);
+      Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status); // non-existence is ok
+      Assertions.assertTrue(result.contents.length > 0, "no content");
     }
   }
 
@@ -294,8 +293,8 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
         report(result);
       }
 
-      Assert.assertTrue("Incorrect return code: " + result.status, check(result.status)); // non-existence is ok
-      Assert.assertTrue("no content", result.contents.length > 0);
+      Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status); // non-existence is ok
+      Assertions.assertTrue(result.contents.length > 0, "no content");
     }
 
     for (AuthDataBasic data : basictests) {
@@ -311,8 +310,8 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
         result = invoke(session, data.url);
         report(result);
       }
-      Assert.assertTrue("Incorrect return code: " + result.status, check(result.status)); // non-existence is ok
-      Assert.assertTrue("no content", result.contents.length > 0);
+      Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status); // non-existence is ok
+      Assertions.assertTrue(result.contents.length > 0, "no content");
     }
   }
 
@@ -331,9 +330,9 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
       session.setCredentialsProvider(provider);
       result = invoke(session, data.url);
       report(result, provider.counter);
-      Assert.assertTrue("Incorrect return code: " + result.status,
-          result.status == HttpStatus.SC_UNAUTHORIZED || result.status == HttpStatus.SC_FORBIDDEN);
-      Assert.assertTrue("Credentials provider called: " + provider.counter, provider.counter == 1);
+      Assertions.assertTrue(result.status == HttpStatus.SC_UNAUTHORIZED || result.status == HttpStatus.SC_FORBIDDEN,
+          "Incorrect return code: " + result.status);
+      Assertions.assertTrue(provider.counter == 1, "Credentials provider called: " + provider.counter);
 
       // retry with correct password;
       // AuthCache should automatically clear bad one from cache.
@@ -341,7 +340,7 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
       session.setCredentialsProvider(provider);
       result = invoke(session, data.url);
       report(result, provider.counter);
-      Assert.assertTrue("Incorrect return code: " + result.status, check(result.status));
+      Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status);
       session.close();
     }
   }
@@ -362,8 +361,8 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
         result = invoke(session, data.url);
         report(result);
       }
-      Assert.assertTrue("Incorrect return code: " + result.status,
-          result.status == HttpStatus.SC_UNAUTHORIZED || result.status == HttpStatus.SC_FORBIDDEN);
+      Assertions.assertTrue(result.status == HttpStatus.SC_UNAUTHORIZED || result.status == HttpStatus.SC_FORBIDDEN,
+          "Incorrect return code: " + result.status);
       // retry with correct password;
       // AuthCache should automatically clear bad one from cache.
       try (HTTPSession session = HTTPFactory.newSession(data.url)) {
@@ -372,7 +371,7 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
         result = invoke(session, data.url);
         report(result);
       }
-      Assert.assertTrue("Incorrect return code: " + result.status, check(result.status));
+      Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status);
     }
   }
 
@@ -403,14 +402,14 @@ public class TestTomcatAuth extends TdsUnitTestCommon {
    * session.setCredentialsProvider(url, provider);
    * int status = method.execute();
    * logger.info("local provider: status code = {}}", status);
-   * Assert.assertTrue("Incorrect return code: " + result.status, check(result.status));
+   * Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status);
    * // Test global credentials provider
    * HTTPSession.setGlobalProxy(host, port);
    * HTTPSession.setGlobalTestProvider(url, provider);
    * try (HTTPSession session = HTTPFactory.newSession(url);
    * HTTPMethod method = HTTPFactory.Get(session, url)) {
    * int status = method.execute();
-   * Assert.assertTrue("Incorrect return code: " + result.status, check(result.status));
+   * Assertions.assertTrue(check(result.status), "Incorrect return code: " + result.status);
    * }
    * }
    * }

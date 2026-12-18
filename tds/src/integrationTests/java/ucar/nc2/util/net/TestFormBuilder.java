@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2021-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -7,11 +7,10 @@ package ucar.nc2.util.net;
 
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TdsUnitTestCommon;
@@ -28,7 +27,6 @@ import java.util.regex.Pattern;
  * Test HttpFormBuilder
  */
 
-@RunWith(Parameterized.class)
 public class TestFormBuilder extends TdsUnitTestCommon {
 
   //////////////////////////////////////////////////
@@ -88,7 +86,6 @@ public class TestFormBuilder extends TdsUnitTestCommon {
   //////////////////////////////////////////////////
   // Test Generator
 
-  @Parameterized.Parameters(name = "{index}: {0}")
   static public List<TestCase> defineTestCases() throws IOException {
     List<TestCase> testcases = new ArrayList<>();
     // Simple form test case
@@ -108,18 +105,12 @@ public class TestFormBuilder extends TdsUnitTestCommon {
   }
 
   //////////////////////////////////////////////////
-  // Test Fields
-
-  TestCase tc;
-
-  //////////////////////////////////////////////////
   // Instance Variables
 
   //////////////////////////////////////////////////
   // Constructor(s)
 
-  public TestFormBuilder(TestCase tc) {
-    this.tc = tc;
+  public TestFormBuilder() {
     setTitle("HTTPFormBuilder test(s)");
     HTTPIntercepts.setGlobalDebugInterceptors(false);
   }
@@ -127,13 +118,14 @@ public class TestFormBuilder extends TdsUnitTestCommon {
   //////////////////////////////////////////////////
   // Junit test method(s)
 
-  @Before
+  @BeforeEach
   public void setup() {
     setSystemProperties();
   }
 
-  @Test
-  public void test() throws Exception {
+  @ParameterizedTest(name = "{index}: {0}")
+  @MethodSource("defineTestCases")
+  public void test(TestCase tc) throws Exception {
     try {
       HTTPIntercepts.DebugInterceptRequest dbgreq = null;
       HttpEntity entity = null;
@@ -144,14 +136,14 @@ public class TestFormBuilder extends TdsUnitTestCommon {
         // Execute, but ignore any problems
         postMethod.execute();
         dbgreq = session.getDebugRequestInterceptor(); // Get the request that was used
-        Assert.assertTrue("Could not get debug request", dbgreq != null);
+        Assertions.assertTrue(dbgreq != null, "Could not get debug request");
         entity = dbgreq.getRequestEntity();
-        Assert.assertTrue("Could not get debug entity", entity != null);
+        Assertions.assertTrue(entity != null, "Could not get debug entity");
       }
       // Extract the form info
       Header ct = entity.getContentType();
       String body = extract(entity, ct, tc.ismultipart);
-      Assert.assertTrue("Malformed debug request", body != null);
+      Assertions.assertTrue(body != null, "Malformed debug request");
       if (prop_visual)
         visual("TestFormBuilder.testsimple.RAW", body);
       if (!tc.ismultipart) { // simple form
@@ -161,28 +153,28 @@ public class TestFormBuilder extends TdsUnitTestCommon {
         String diffs = TdsUnitTestCommon.compare("TestFormBuilder.testSimple", simplebaseline, body);
         if (diffs != null) {
           System.err.println("TestFormBuilder.testsimple.diffs:\n" + diffs);
-          Assert.assertTrue("TestFormBuilder.testSimple: ***FAIL", false);
+          Assertions.assertTrue(false, "TestFormBuilder.testSimple: ***FAIL");
         }
       } else if (tc.ismultipart) { // multi-part form
         // Get the contenttype boundary
         String boundary = getboundary(ct);
-        Assert.assertTrue("Missing boundary info", boundary != null);
+        Assertions.assertTrue(boundary != null, "Missing boundary info");
         String attach3 = getattach(body, "attach3");
-        Assert.assertTrue("Missing attach3 info", attach3 != null);
+        Assertions.assertTrue(attach3 != null, "Missing attach3 info");
         body = genericize(body, OSTEXT, boundary, attach3);
         if (prop_visual)
           visual("TestFormBuilder.testmultipart.LOCALIZED", body);
         String diffs = TdsUnitTestCommon.compare("TestFormBuilder.testMultiPart", multipartbaseline, body);
         if (diffs != null) {
           System.err.println("TestFormBuilder.testmultipart.diffs:\n" + diffs);
-          Assert.assertTrue("TestFormBuilder.testmultipart: ***FAIL", false);
+          Assertions.assertTrue(false, "TestFormBuilder.testmultipart: ***FAIL");
         }
       } else {
         assert false;
       }
     } catch (Exception e) {
       e.printStackTrace();
-      Assert.assertTrue("***FAIL: " + e, false);
+      Assertions.assertTrue(false, "***FAIL: " + e);
     }
   }
 
@@ -214,18 +206,18 @@ public class TestFormBuilder extends TdsUnitTestCommon {
   }
 
   protected String getboundary(Header contentype) throws HTTPException {
-    Assert.assertTrue("No content header", contentype != null);
+    Assertions.assertTrue(contentype != null, "No content header");
     String[] pieces = contentype.getValue().split("[ ]*[;][ ]*");
     String boundary = null;
     for (String s : pieces) {
       if (s.toLowerCase().startsWith("boundary")) {
         pieces = s.split("[=]");
-        Assert.assertTrue("Bad boundary", pieces.length == 2);
+        Assertions.assertTrue(pieces.length == 2, "Bad boundary");
         boundary = pieces[1];
         break;
       }
     }
-    Assert.assertTrue("Missing boundary", boundary != null);
+    Assertions.assertTrue(boundary != null, "Missing boundary");
     return boundary;
   }
 
@@ -244,7 +236,7 @@ public class TestFormBuilder extends TdsUnitTestCommon {
       if (prefix.equals("content-disposition")) {
         if (map.get("name").equals("attachmentThree")) {
           attach3 = map.get("filename");
-          Assert.assertTrue("Missing attach3 filename", attach3 != null);
+          Assertions.assertTrue(attach3 != null, "Missing attach3 filename");
         }
       }
     }
@@ -403,9 +395,10 @@ public class TestFormBuilder extends TdsUnitTestCommon {
     try {
       if (multipart) {
         String[] pieces = ct.getValue().split("[ ]*[;][ ]*");
-        Assert.assertTrue("Wrong content header", pieces[0].equalsIgnoreCase("multipart/form-data"));
+        Assertions.assertTrue(pieces[0].equalsIgnoreCase("multipart/form-data"), "Wrong content header");
       } else {
-        Assert.assertTrue("Wrong content header", ct.getValue().equalsIgnoreCase("application/x-www-form-urlencoded"));
+        Assertions.assertTrue(ct.getValue().equalsIgnoreCase("application/x-www-form-urlencoded"),
+            "Wrong content header");
       }
       ByteArrayOutputStream out = new ByteArrayOutputStream((int) entity.getContentLength());
       entity.writeTo(out);

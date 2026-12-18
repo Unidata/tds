@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.tds;
@@ -9,11 +9,9 @@ import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.Credentials;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import thredds.test.util.TestOnLocalServer;
 import ucar.httpservices.*;
 import ucar.unidata.util.test.category.NeedsCdmUnitTest;
@@ -31,12 +29,10 @@ import static thredds.test.util.TestOnLocalServer.clearCredentials;
  * @author caron
  * @since 3/16/2015
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestRestrictDataset {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static Collection<Object[]> getTestParameters() {
     return Arrays.asList(new Object[][] {
         // These first 6 actually don't require cdmUnitTest/. Could be broken out into separate class that can
@@ -61,16 +57,9 @@ public class TestRestrictDataset {
         {"/cdmremote/restrictCollection/GFS_CONUS_80km/TwoD?req=header"},});
   }
 
-  String path, query;
-
-  public TestRestrictDataset(String path) {
-    this.path = path;
-  }
-
-
-
-  @Test
-  public void testFailNoAuth() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testFailNoAuth(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
     logger.info(String.format("testRestriction req = '%s'", endpoint));
 
@@ -79,18 +68,19 @@ public class TestRestrictDataset {
       HTTPMethod method = HTTPFactory.Get(session);
       int statusCode = method.execute();
 
-      Assert.assertTrue(statusCode == HttpStatus.SC_UNAUTHORIZED || statusCode == HttpStatus.SC_FORBIDDEN);
+      Assertions.assertTrue(statusCode == HttpStatus.SC_UNAUTHORIZED || statusCode == HttpStatus.SC_FORBIDDEN);
 
     } catch (ucar.httpservices.HTTPException e) {
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     } catch (Exception e) {
       e.printStackTrace();
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     }
   }
 
-  @Test
-  public void testFailBadUser() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testFailBadUser(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
     logger.info(String.format("testRestriction req = '%s'", endpoint));
 
@@ -102,18 +92,19 @@ public class TestRestrictDataset {
 
       HTTPMethod method = HTTPFactory.Get(session);
       int statusCode = method.execute();
-      Assert.assertTrue(statusCode == HttpStatus.SC_UNAUTHORIZED || statusCode == HttpStatus.SC_FORBIDDEN);
+      Assertions.assertTrue(statusCode == HttpStatus.SC_UNAUTHORIZED || statusCode == HttpStatus.SC_FORBIDDEN);
 
     } catch (ucar.httpservices.HTTPException e) {
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     } catch (Exception e) {
       e.printStackTrace();
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     }
   }
 
-  @Test
-  public void testFailBadPassword() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testFailBadPassword(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
     logger.info(String.format("testRestriction req = '%s'", endpoint));
 
@@ -128,18 +119,19 @@ public class TestRestrictDataset {
 
       // if (statusCode != HttpStatus.SC_UNAUTHORIZED && statusCode != HttpStatus.SC_FORBIDDEN)
       // assert false;
-      Assert.assertTrue(statusCode == HttpStatus.SC_UNAUTHORIZED || statusCode == HttpStatus.SC_FORBIDDEN);
+      Assertions.assertTrue(statusCode == HttpStatus.SC_UNAUTHORIZED || statusCode == HttpStatus.SC_FORBIDDEN);
 
     } catch (ucar.httpservices.HTTPException e) {
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     } catch (Exception e) {
       e.printStackTrace();
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     }
   }
 
-  @Test
-  public void testSuccess() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testSuccess(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
     logger.info(String.format("testRestriction req = '%s'", endpoint));
 
@@ -152,19 +144,20 @@ public class TestRestrictDataset {
       HTTPMethod method = HTTPFactory.Get(session);
       int statusCode = method.execute();
 
-      Assert.assertEquals(200, statusCode);
+      Assertions.assertEquals(200, statusCode);
 
     } catch (ucar.httpservices.HTTPException e) {
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     } catch (Exception e) {
       e.printStackTrace();
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     }
   }
 
   // from 4.6
-  @Test
-  public void testRestriction() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testRestriction(String path) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
     logger.info(String.format("testRestriction req = '%s'", endpoint));
     try {
@@ -180,7 +173,7 @@ public class TestRestrictDataset {
       }
     } catch (Exception e) {
       e.printStackTrace();
-      Assert.fail(e.getMessage());
+      Assertions.fail(e.getMessage());
     }
   }
 }

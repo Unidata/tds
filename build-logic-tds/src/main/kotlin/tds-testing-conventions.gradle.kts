@@ -62,8 +62,6 @@ tasks {
     jvmArgs("-Xmx1024m")
     systemProperties[testdataDirKey] = System.getProperty(testdataDirKey)
     useJUnitPlatform {
-      includeEngines("junit-vintage")
-      excludeEngines("junit-jupiter")
       // Decide how to handle test failures.
       // put all log messages inside a doFirst closure so that messages only appear
       // during the execution phase
@@ -78,7 +76,7 @@ tasks {
       }
       // Option to run all tests regardless of environment or resource availability
       if (runAllTests) {
-        doFirst { logger.warn("Running all tests except those explicitly annotated with @Ignore.") }
+        doFirst { logger.warn("Running all tests except those explicitly annotated with @Disabled.") }
       } else {
         // Don't skip tests on Jenkins, except NotJenkins ones.
         if (!isCdmUnitTestDirAvailable && !isJenkins) {

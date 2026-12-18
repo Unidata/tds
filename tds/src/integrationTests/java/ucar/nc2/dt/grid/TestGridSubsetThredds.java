@@ -1,12 +1,11 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package ucar.nc2.dt.grid;
 
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -30,8 +29,8 @@ public class TestGridSubsetThredds {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   @Test
-  @Ignore("Bad URL, as of 2015/03/11.")
-  @Category(NeedsExternalResource.class)
+  @Disabled("Bad URL, as of 2015/03/11.")
+  @NeedsExternalResource
   public void testDODS2() throws Exception {
     String threddsURL = "http://lead.unidata.ucar.edu:8080/thredds/dqcServlet/latestOUADAS?adas";
     GridDataset dataset = null;
@@ -70,7 +69,7 @@ public class TestGridSubsetThredds {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void test3D() throws Exception {
     try (GridDataset dataset = GridDataset
         .open(TestOnLocalServer.withDodsPath("dodsC/cdmUnitTest/ncss/CONUS_80km_nc/GFS_CONUS_80km_20120419_0000.nc"))) {
@@ -107,7 +106,7 @@ public class TestGridSubsetThredds {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void testBBSubset() throws Exception {
     try (GridDataset dataset = GridDataset
         .open("dods://localhost:8081/thredds/dodsC/cdmUnitTest/ncss/CONUS_80km_nc/GFS_CONUS_80km_20120419_0000.nc")) {
@@ -137,7 +136,7 @@ public class TestGridSubsetThredds {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void testBBSubset2() throws Exception {
     try (GridDataset dataset = GridDataset
         .open(TestOnLocalServer.withDodsPath("dodsC/cdmUnitTest/ncss/CONUS_80km_nc/GFS_CONUS_80km_20120419_0000.nc"))) {
@@ -167,7 +166,7 @@ public class TestGridSubsetThredds {
   }
 
   @Test
-  @Ignore("Does this dataset exist on a public server?")
+  @Disabled("Does this dataset exist on a public server?")
   public void testFMRCSubset() throws Exception {
     try (GridDataset dataset =
         GridDataset.open("dods://localhost:8080/thredds/dodsC/data/cip/fmrcCase1/CIPFMRCCase1_best.ncd")) {
@@ -187,7 +186,7 @@ public class TestGridSubsetThredds {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void testFindVerticalCoordinate() throws Exception {
     try (GridDataset dataset = GridDataset
         .open("dods://localhost:8081/thredds/dodsC/cdmUnitTest/ncss/CONUS_80km_nc/GFS_CONUS_80km_20120419_0000.nc")) {
@@ -210,9 +209,9 @@ public class TestGridSubsetThredds {
     }
   }
 
-  @Ignore("http://esrl.noaa.gov/psd/thredds not available")
+  @Disabled("http://esrl.noaa.gov/psd/thredds not available")
   @Test
-  @Category(NeedsExternalResource.class)
+  @NeedsExternalResource
   public void testScaleOffset() throws Exception {
     try (GridDataset dataset =
         GridDataset.open("http://esrl.noaa.gov/psd/thredds/dodsC/Datasets/noaa.oisst.v2/sst.wkmean.1990-present.nc")) {
@@ -246,8 +245,8 @@ public class TestGridSubsetThredds {
   }
 
   @Test
-  @Ignore("Keeps failing on nomads URL.")
-  @Category(NeedsExternalResource.class)
+  @Disabled("Keeps failing on nomads URL.")
+  @NeedsExternalResource
   public void testScaleOffset2() throws Exception {
     try (GridDataset dataset = GridDataset.open("dods://nomads.ncdc.noaa.gov/thredds/dodsC/cr20sixhr/air.1936.nc")) {
       GeoGrid grid = dataset.findGridByName("air");

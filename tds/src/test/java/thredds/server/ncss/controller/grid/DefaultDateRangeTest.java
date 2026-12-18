@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998 - 2012. University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026. University Corporation for Atmospheric Research/Unidata
  * Portions of this software were developed by the Unidata Program at the
  * University Corporation for Atmospheric Research.
  *
@@ -29,15 +29,15 @@
  * NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION
  * WITH THE ACCESS, USE OR PERFORMANCE OF THIS SOFTWARE.
  */
-package thredds.migrateToJunit5.server.ncss.controller.grid;
+package thredds.server.ncss.controller.grid;
 
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.test.context.ContextConfiguration;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import thredds.mock.web.MockTdsContextLoader;
 import thredds.server.ncss.params.NcssGridParamsBean;
 import ucar.nc2.time.Calendar;
@@ -50,24 +50,19 @@ import java.lang.invoke.MethodHandles;
 import java.text.ParseException;
 import java.util.Arrays;
 import java.util.List;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author marcos
  *
  */
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsContentRoot.class)
+@NeedsContentRoot
 public class DefaultDateRangeTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  private NcssGridParamsBean requestParams;
-
-  private long durationInSeconds;
-
-  @SpringJUnit4ParameterizedClassRunner.Parameters
   public static List<Object[]> getTestParameters() {
 
     CalendarDate now = CalendarDate.present();
@@ -84,19 +79,18 @@ public class DefaultDateRangeTest {
             {86400L * 3, null, nowStr, null, "P3D"}, {86400L * 2, null, null, dayBeforeStr, "P2D"}});
   }
 
-  public DefaultDateRangeTest(long expectedDuration, String time, String time_start, String time_end,
-      String time_duration) {
-    durationInSeconds = expectedDuration;
-    requestParams = new NcssGridParamsBean();
+  @ParameterizedTest(name = "[{index}] time_start={2}, time_end={3}, time_duration={4}")
+  @MethodSource("getTestParameters")
+  public void shouldGetPresent(long expectedDuration, String time, String time_start, String time_end,
+      String time_duration) throws ParseException {
+    long durationInSeconds = expectedDuration;
+    NcssGridParamsBean requestParams = new NcssGridParamsBean();
     requestParams.setTime(time);
     requestParams.setTime_start(time_start);
     requestParams.setTime_end(time_end);
     requestParams.setTime_duration(time_duration);
     System.out.printf("range=[%s - %s]%n", time_start, time_end);
-  }
 
-  @Test
-  public void shouldGetPresent() throws ParseException {
     CalendarDateRange range = requestParams.makeCalendarDateRange(Calendar.getDefault());
     System.out.printf("range=%s%n", range);
     System.out.printf(" duration: expected=%d actual=%d%n", durationInSeconds, range.getDurationInSecs());

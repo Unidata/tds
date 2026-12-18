@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2022-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -9,10 +9,9 @@ import static com.google.common.truth.Truth.assertThat;
 
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 import ucar.ma2.Array;
 import ucar.ma2.DataType;
@@ -31,7 +30,7 @@ public class TestUgridFmrc {
   private static NetcdfFile ncf1;
   private static NetcdfFile ncf2;
 
-  @BeforeClass
+  @BeforeAll
   public static void openIndividualFiles() {
     try {
       ncf1 = NetcdfDatasets.openFile(FILE_1, null);
@@ -47,7 +46,7 @@ public class TestUgridFmrc {
    * Test that FMRC 2D collection is pulling data from the correct granules
    */
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void test2DFmrc() throws IOException, InvalidRangeException {
     final String urlPath2d = "cdmremote/testUsfWsfUgridFmrc/USF_WSF_nc_fmrc.ncd";
     final String tdsLocation = "cdmremote:http://" + TestOnLocalServer.server + urlPath2d;
@@ -77,7 +76,7 @@ public class TestUgridFmrc {
    * Test that FMRC Constant Forecast Offset collection is pulling data from the correct granules
    */
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void testCFOFmrc() throws IOException, InvalidRangeException {
     // 8 hour offset into a collection of runs that output hourly
     final String urlPathCfo = "cdmremote/testUsfWsfUgridFmrc/offset/USF_WSF_nc_Offset_8.0hr";
@@ -110,7 +109,7 @@ public class TestUgridFmrc {
    * Test that FMRC Constant Forecast Time collection is pulling data from the correct granule
    */
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void testCFTFmrc() throws IOException, InvalidRangeException {
     // 8 hour offset into a collection of runs that output hourly
     final String urlPathCft = "cdmremote/testUsfWsfUgridFmrc/forecast/USF_WSF_nc_ConstantForecast_2019-01-28T03:00:00Z";
@@ -137,7 +136,7 @@ public class TestUgridFmrc {
    * Test that FMRC Forecast Model Run collection is pulling data from the correct granule
    */
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void testFMRFmrc() throws IOException, InvalidRangeException {
     // the 2019-01-28T00:00:00Z Forecast Model Run should be the same as the second granule that makes up collection.
     final String urlPathCft = "cdmremote/testUsfWsfUgridFmrc/runs/USF_WSF_nc_RUN_2019-01-28T00:00:00Z";
@@ -157,7 +156,7 @@ public class TestUgridFmrc {
     }
   }
 
-  @AfterClass
+  @AfterAll
   public static void cleanup() throws IOException {
     if (ncf1 != null) {
       ncf1.close();

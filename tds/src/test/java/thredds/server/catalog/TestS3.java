@@ -1,7 +1,7 @@
 package thredds.server.catalog;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import thredds.client.catalog.Catalog;
 import thredds.client.catalog.Dataset;
 import java.io.IOException;
@@ -13,21 +13,21 @@ public class TestS3 {
   @Test
   public void shouldCreateCatalogWithS3Data() throws IOException {
     final Catalog catalog = TestConfigCatalogBuilder.open("file:" + CATALOG);
-    Assert.assertNotNull(catalog);
+    Assertions.assertNotNull(catalog);
 
     final List<Dataset> datasets = catalog.getDatasetsLocal();
-    Assert.assertFalse(datasets.isEmpty());
+    Assertions.assertFalse(datasets.isEmpty());
 
     final Dataset s3Dataset = catalog.findDatasetByName("S3 Dataset");
-    Assert.assertEquals("s3-thredds-test-data/ncml/nc/namExtract/20060925_0600.nc", s3Dataset.getUrlPath());
+    Assertions.assertEquals("s3-thredds-test-data/ncml/nc/namExtract/20060925_0600.nc", s3Dataset.getUrlPath());
 
     final Dataset aggregation = catalog.findDatasetByName("S3 Example NcML Aggregation");
-    Assert.assertEquals("S3ExampleNcML/Agg.nc", aggregation.getUrlPath());
+    Assertions.assertEquals("S3ExampleNcML/Agg.nc", aggregation.getUrlPath());
 
     final Dataset featureCollectionWithFolders = catalog.findDatasetByName("S3 Feature Collection With Folders");
-    Assert.assertNotNull(featureCollectionWithFolders);
+    Assertions.assertNotNull(featureCollectionWithFolders);
 
     final Dataset featureCollectionWithoutFolders = catalog.findDatasetByName("S3 Feature Collection Without Folders");
-    Assert.assertNotNull(featureCollectionWithoutFolders);
+    Assertions.assertNotNull(featureCollectionWithoutFolders);
   }
 }

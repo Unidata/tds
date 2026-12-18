@@ -1,23 +1,23 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.util.filesource;
 
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ucar.unidata.util.test.TestFileDirUtils;
 import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -29,8 +29,8 @@ import static org.junit.Assert.*;
 public class TestChainedFileSource {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Rule
-  public TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
 
   private File tmpDir;
   private File contentDir;
@@ -38,10 +38,10 @@ public class TestChainedFileSource {
   private File iddDir;
   private File mlodeDir;
 
-  @Before
+  @BeforeEach
   public void setUp() throws IOException {
     // Create a data directory and some data files.
-    tmpDir = tempFolder.newFolder();
+    tmpDir = Files.createTempDirectory(tempFolder.toPath(), "temp").toFile();
 
     contentDir = TestFileDirUtils.addDirectory(tmpDir, "content");
     TestFileDirUtils.addFile(contentDir, "myCat.xml");

@@ -11,8 +11,8 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Formatter;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import ucar.nc2.Attribute;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
@@ -47,7 +47,7 @@ public class TestGcdmNetcdfFile {
   }
 
   @Test
-  @Ignore("A properly configured Python-based gcdm server must be running.")
+  @Disabled("A properly configured Python-based gcdm server must be running.")
   public void testGcdmIcechunk() throws IOException {
     String gcdmUrl = "gcdm://localhost:1234/";
     try (GcdmNetcdfFile gcdmFile = GcdmNetcdfFile.builder().setRemoteURI(gcdmUrl).build()) {

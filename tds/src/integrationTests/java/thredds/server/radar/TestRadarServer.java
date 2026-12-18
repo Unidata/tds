@@ -1,8 +1,7 @@
 package thredds.server.radar;
 
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -18,14 +17,12 @@ import java.net.URISyntaxException;
 import java.util.Arrays;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestRadarServer {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static java.util.Collection<Object[]> getTestParameters() {
     return Arrays.asList(new Object[][] {
         // {"/radar/radarCollections.xml"},
@@ -43,14 +40,11 @@ public class TestRadarServer {
   }
 
   private static final String expectedContentType = "application/xml";
-  String path;
 
-  public TestRadarServer(String path) {
-    this.path = TestOnLocalServer.withHttpPath(path);
-  }
-
-  @org.junit.Test
-  public void testReadRadarXml() throws IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testReadRadarXml(String path) throws IOException {
+    path = TestOnLocalServer.withHttpPath(path);
     URI catUri = null;
     try {
       catUri = new URI(path);

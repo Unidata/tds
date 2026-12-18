@@ -1,10 +1,8 @@
 package thredds.tds;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -21,32 +19,28 @@ import java.lang.invoke.MethodHandles;
 import java.util.Collection;
 import java.util.List;
 
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestTdsNcmlAggregation {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static Collection<String> getTestParameters() {
     return List.of("dodsC/ExampleNcML/Agg.nc", "dodsC/S3ExampleNcML/Agg.nc");
   }
 
-  @Parameterized.Parameter(value = 0)
-  public String path;
-
-  @Test
-  public void testAggregationExisting() throws IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testAggregationExisting(String path) throws IOException {
     final String endpoint = TestOnLocalServer.withHttpPath(path);
     logger.debug("{}", endpoint);
 
     try (NetcdfFile ncfile = NetcdfDatasets.openFile(endpoint, null)) {
       final Variable time = ncfile.findVariable("time");
-      Assert.assertNotNull(time);
-      Assert.assertEquals(DataType.DOUBLE, time.getDataType());
+      Assertions.assertNotNull(time);
+      Assertions.assertEquals(DataType.DOUBLE, time.getDataType());
 
       final String units = time.getUnitsString();
-      Assert.assertNotNull(units);
-      Assert.assertEquals("Hour since 2006-09-25T06:00:00Z", units);
+      Assertions.assertNotNull(units);
+      Assertions.assertEquals("Hour since 2006-09-25T06:00:00Z", units);
 
       int count = 0;
       Array data = time.read();
@@ -59,14 +53,14 @@ public class TestTdsNcmlAggregation {
 
       // test attributes added in NcML
       final String testAtt = ncfile.getRootGroup().findAttributeString("ncmlAdded", null);
-      Assert.assertNotNull(testAtt);
-      Assert.assertEquals("stuff", testAtt);
+      Assertions.assertNotNull(testAtt);
+      Assertions.assertEquals("stuff", testAtt);
 
       final Variable lat = ncfile.findVariable("lat");
-      Assert.assertNotNull(lat);
+      Assertions.assertNotNull(lat);
       final String latTestAtt = lat.findAttributeString("ncmlAdded", null);
-      Assert.assertNotNull(latTestAtt);
-      Assert.assertEquals("lat_stuff", latTestAtt);
+      Assertions.assertNotNull(latTestAtt);
+      Assertions.assertEquals("lat_stuff", latTestAtt);
     }
   }
 }

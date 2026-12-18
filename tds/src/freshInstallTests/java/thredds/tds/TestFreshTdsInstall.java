@@ -9,8 +9,7 @@ import static com.google.common.truth.Truth.assertThat;
 
 import java.io.File;
 import java.lang.invoke.MethodHandles;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xmlunit.builder.DiffBuilder;
@@ -28,7 +27,7 @@ import ucar.unidata.util.test.category.NotPullRequest;
  * @author cwardgar
  * @since 2017-04-21
  */
-@Category(NotPullRequest.class)
+@NotPullRequest
 public class TestFreshTdsInstall {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 

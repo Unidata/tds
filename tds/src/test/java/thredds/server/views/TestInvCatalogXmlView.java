@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.views;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.View;
@@ -44,7 +44,7 @@ public class TestInvCatalogXmlView {
     try {
       catURI = new URI(catUri);
     } catch (URISyntaxException e) {
-      Assert.fail("URISyntaxException: " + e.getMessage());
+      Assertions.fail("URISyntaxException: " + e.getMessage());
       return;
     }
 

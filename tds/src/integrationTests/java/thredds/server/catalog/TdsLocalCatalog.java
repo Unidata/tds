@@ -1,12 +1,11 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.catalog;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -19,7 +18,7 @@ import java.net.URI;
 /**
  * Test catalog utilities
  */
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TdsLocalCatalog {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -41,7 +40,7 @@ public class TdsLocalCatalog {
     CatalogBuilder builder = new CatalogBuilder();
     Catalog cat = builder.buildFromLocation(catalogPath, null);
     if (builder.hasFatalError()) {
-      Assert.fail("Validate failed " + catalogPath + " = \n<" + builder.getErrorMessage() + ">");
+      Assertions.fail("Validate failed " + catalogPath + " = \n<" + builder.getErrorMessage() + ">");
     } else if (showValidationMessages)
       logger.debug("Validate ok " + catalogPath + " = \n<" + builder.getErrorMessage() + ">");
 
@@ -55,6 +54,6 @@ public class TdsLocalCatalog {
   @Test
   public void readCatalog() {
     Catalog mainCat = openDefaultCatalog();
-    Assert.assertNotNull(mainCat);
+    Assertions.assertNotNull(mainCat);
   }
 }

@@ -1,13 +1,12 @@
 /*
- * Copyright (c) 2022 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2022-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.opendap;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 import ucar.ma2.DataType;
 import ucar.nc2.Attribute;
@@ -25,7 +24,7 @@ import java.io.IOException;
  * through the DAP2 server.
  */
 
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class OpendapByteTest {
 
   @Test

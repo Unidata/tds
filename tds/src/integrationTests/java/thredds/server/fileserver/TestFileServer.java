@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2018 John Caron and University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 John Caron and University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.fileserver;
@@ -9,10 +9,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -34,12 +32,10 @@ import static com.google.common.truth.Truth.assertThat;
  * @author caron
  * @since 3/8/2016.
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestFileServer {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
     List<Object[]> result = new ArrayList<>();
 
@@ -75,24 +71,16 @@ public class TestFileServer {
     return result;
   }
 
-  String path;
-  String type;
-  String md5;
-
-  public TestFileServer(String path, String type, String md5) {
-    this.path = path;
-    this.type = type;
-    this.md5 = md5;
-  }
-
-  @Test
-  public void downloadFile() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void downloadFile(String path, String type, String md5) {
     String endpoint = TestOnLocalServer.withHttpPath(path);
     TestOnLocalServer.getContent(endpoint, 200, type);
   }
 
-  @Test
-  public void shouldHaveCorrectContent() throws IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void shouldHaveCorrectContent(String path, String type, String md5) throws IOException {
     final String endpoint = TestOnLocalServer.withHttpPath(path);
     final byte[] content = TestOnLocalServer.getContent(endpoint, 200);
 
@@ -102,8 +90,9 @@ public class TestFileServer {
     }
   }
 
-  @Test
-  public void shouldReturnHead() throws HTTPException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void shouldReturnHead(String path, String type, String md5) throws HTTPException {
     final String endpoint = TestOnLocalServer.withHttpPath(path);
 
     try (HTTPSession session = HTTPFactory.newSession(endpoint)) {

@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.controller.grid;
+package thredds.server.ncss.controller.grid;
 
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +17,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner.Parameters;
 import thredds.mock.params.GridDataParameters;
 import thredds.mock.params.GridPathParams;
 import thredds.server.ncss.format.SupportedFormat;
@@ -34,18 +33,18 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * not sure we are going to support vertical strides.
  *
  */
-// @RunWith(SpringJUnit4ParameterizedClassRunner.class)
+// @ExtendWith(SpringExtension.class)
 // @WebAppConfiguration
 // @ContextConfiguration(locations = { "/WEB-INF/applicationContext.xml" }, loader = MockTdsContextLoader.class)
-// @Category(NeedsCdmUnitTest.class)
+// @NeedsCdmUnitTest
 public class VerticalStrideSubsettingTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -62,13 +61,6 @@ public class VerticalStrideSubsettingTest {
   // private BindingResult validationResult;
   // private MockHttpServletResponse response ;
 
-  private String accept;
-  private String pathInfo;
-  private int[][] expectedShapes;
-  private List<String> vars;
-  private Integer vertStride;
-
-  @Parameters
   public static Collection<Object[]> getTestParameters() {
 
     return Arrays.asList(new Object[][] {
@@ -99,20 +91,14 @@ public class VerticalStrideSubsettingTest {
     });
   }
 
-  public VerticalStrideSubsettingTest(SupportedFormat format, int[][] result, String pathInfo, List<String> vars,
-      Integer vertStride) {
-    this.accept = format.getAliases().get(0);
-    this.expectedShapes = result;
-    this.pathInfo = pathInfo;
-    this.vars = vars;
-    this.vertStride = vertStride;
+  @BeforeEach
+  public void setUp() throws IOException {
+    mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
 
-  @Before
-  public void setUp() throws IOException {
+  private void setUpRequest(SupportedFormat format, String pathInfo, List<String> vars, Integer vertStride) {
+    String accept = format.getAliases().get(0);
     String servletPath = pathInfo;
-
-    mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
 
     Iterator<String> it = vars.iterator();
     String varParamVal = it.next();
@@ -126,8 +112,11 @@ public class VerticalStrideSubsettingTest {
 
   }
 
-  // @Test
-  public void shoudGetVerticalStridedSubset() throws Exception {
+  // @ParameterizedTest(name = "[{index}] {0} {2} {3} vertStride={4}")
+  // @MethodSource("getTestParameters")
+  public void shoudGetVerticalStridedSubset(SupportedFormat format, int[][] expectedShapes, String pathInfo,
+      List<String> vars, Integer vertStride) throws Exception {
+    setUpRequest(format, pathInfo, vars, vertStride);
 
     mockMvc.perform(requestBuilder).andExpect(MockMvcResultMatchers.status().isOk()).andExpect(new ResultMatcher() {
       public void match(MvcResult result) throws Exception {

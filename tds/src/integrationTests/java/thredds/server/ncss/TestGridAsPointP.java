@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 John Caron and University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 John Caron and University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -12,14 +12,11 @@ import org.jdom2.filter.Filters;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.xpath.XPathExpression;
 import org.jdom2.xpath.XPathFactory;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -50,7 +47,7 @@ import java.util.ArrayList;
 import java.util.Formatter;
 import java.util.List;
 
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Ncss TestGridAsPointMisc queries
@@ -58,20 +55,18 @@ import static org.junit.Assert.assertNotNull;
  * @author caron
  * @since 9/15/2015.
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestGridAsPointP {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Rule
-  public final TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
 
   static String ds1 = "ncss/grid/gribCollection/GFS_CONUS_80km/GFS_CONUS_80km_20120227_0000.grib1";
   static String varName1 = "Vertical_velocity_pressure_isobaric";
   static String query1 = "&latitude=37.86&longitude=-122.2&vertCoord=850"; // this particular variable has only 500,
                                                                            // 700, 850 after forecast 120
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
     List<Object[]> result = new ArrayList<>();
 
@@ -81,35 +76,23 @@ public class TestGridAsPointP {
     return result;
   }
 
-  String ds;
-  String varName;
-  String query;
-  Integer ntimes;
-  Double dataVal;
-  CalendarDate date0;
-
-  public TestGridAsPointP(String ds, String varName, String query, Integer ntimes, Double dataVal, String date0) {
-    this.ds = ds;
-    this.varName = varName;
-    this.query = query;
-    this.ntimes = ntimes;
-    this.dataVal = dataVal;
-    this.date0 = CalendarDate.parseISOformat(null, date0);
-  }
-
-  @Test
-  public void checkGridAsPointCsv() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void checkGridAsPointCsv(String ds, String varName, String query, Integer ntimes, Double dataVal,
+      String date0) {
     String endpoint = TestOnLocalServer.withHttpPath(ds + "?var=" + varName + query + "&accept=csv");
     byte[] result = TestOnLocalServer.getContent(endpoint, 200, ContentType.csv);
-    Assert.assertNotNull(result);
+    Assertions.assertNotNull(result);
     logger.debug("CSV\n{}", new String(result, StandardCharsets.UTF_8));
   }
 
-  @Test
-  public void checkGridAsPointXml() throws JDOMException, IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void checkGridAsPointXml(String ds, String varName, String query, Integer ntimes, Double dataVal, String date0)
+      throws JDOMException, IOException {
     String endpoint = TestOnLocalServer.withHttpPath(ds + "?var=" + varName + query + "&accept=xml");
     byte[] result = TestOnLocalServer.getContent(endpoint, 200, ContentType.xml);
-    Assert.assertNotNull(result);
+    Assertions.assertNotNull(result);
     String xml = new String(result);
 
     logger.debug("xml={}", xml);
@@ -122,26 +105,28 @@ public class TestGridAsPointP {
     logger.debug("xpathq='{}'", xpathq);
     XPathExpression<Element> xpath = XPathFactory.instance().compile(xpathq, Filters.element());
     List<Element> elements = xpath.evaluate(doc);
-    Assert.assertEquals((int) ntimes, elements.size());
+    Assertions.assertEquals((int) ntimes, elements.size());
     Element elem0 = elements.get(0);
     CalendarDate cd = CalendarDate.parseISOformat(null, elem0.getAttributeValue("date"));
     logger.debug(" xml date={}", cd);
-    Assert.assertEquals(date0, cd);
+    Assertions.assertEquals(CalendarDate.parseISOformat(null, date0), cd);
 
     xpathq = String.format("/stationFeatureCollection/stationFeature/data[@name='%s']", varName);
     logger.debug("xpathq='{}'", xpathq);
     xpath = XPathFactory.instance().compile(xpathq, Filters.element());
     elements = xpath.evaluate(doc);
-    Assert.assertEquals((int) ntimes, elements.size());
+    Assertions.assertEquals((int) ntimes, elements.size());
     elem0 = elements.get(0);
     double val = Double.parseDouble(elem0.getContent(0).getValue());
     Assert2.assertNearlyEquals(dataVal, val);
   }
 
-  @Test
-  public void writeGridAsPointNetcdf() throws JDOMException, IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void writeGridAsPointNetcdf(String ds, String varName, String query, Integer ntimes, Double dataVal,
+      String date0) throws JDOMException, IOException {
     String endpoint = TestOnLocalServer.withHttpPath(ds + "?var=" + varName + query + "&accept=netcdf");
-    File tempFile = tempFolder.newFile();
+    File tempFile = File.createTempFile("temp", null, tempFolder);
     logger.debug(" write {} to {}", endpoint, tempFile.getAbsolutePath());
 
     try (HTTPSession session = HTTPFactory.newSession(endpoint)) {
@@ -161,27 +146,31 @@ public class TestGridAsPointP {
     Formatter errlog = new Formatter();
     try (FeatureDataset fd =
         FeatureDatasetFactoryManager.open(FeatureType.STATION, tempFile.getAbsolutePath(), null, errlog)) {
-      assertNotNull(errlog.toString(), fd);
+      assertNotNull(fd, errlog.toString());
       VariableSimpleIF v = fd.getDataVariable(varName);
-      assertNotNull(varName, v);
+      assertNotNull(v, varName);
     }
   }
 
-  @Test
-  public void checkGridAsPointNetcdf() throws JDOMException, IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void checkGridAsPointNetcdf(String ds, String varName, String query, Integer ntimes, Double dataVal,
+      String date0) throws JDOMException, IOException {
     String endpoint = TestOnLocalServer.withHttpPath(ds + "?var=" + varName + query + "&accept=netcdf");
     byte[] content = TestOnLocalServer.getContent(endpoint, 200, ContentType.netcdf);
-    Assert.assertNotNull(content);
+    Assertions.assertNotNull(content);
     logger.debug("return size = {}", content.length);
     checkGridAsPointNetcdfNew(content, varName);
   }
 
-  @Ignore("TODO: fix to work with new cfpointwriters")
-  @Test
-  public void checkGridAsPointNetcdf4Extended() throws JDOMException, IOException {
+  @Disabled("TODO: fix to work with new cfpointwriters")
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void checkGridAsPointNetcdf4Extended(String ds, String varName, String query, Integer ntimes, Double dataVal,
+      String date0) throws JDOMException, IOException {
     String endpoint = TestOnLocalServer.withHttpPath(ds + "?var=" + varName + query + "&accept=netcdf4ext");
     byte[] content = TestOnLocalServer.getContent(endpoint, 200, ContentType.netcdf);
-    Assert.assertNotNull(content);
+    Assertions.assertNotNull(content);
     checkGridAsPointNetcdfNew(content, varName);
   }
 
@@ -190,9 +179,9 @@ public class TestGridAsPointP {
     Formatter errlog = new Formatter();
     try (NetcdfFile nf = NetcdfFile.openInMemory("checkGridAsPointNetcdf.nc", content)) {
       FeatureDataset fd = FeatureDatasetFactoryManager.wrap(FeatureType.STATION, new NetcdfDataset(nf), null, errlog);
-      assertNotNull(errlog.toString(), fd);
+      assertNotNull(fd, errlog.toString());
       VariableSimpleIF v = fd.getDataVariable(varName);
-      assertNotNull(varName, v);
+      assertNotNull(v, varName);
     }
   }
 
@@ -202,9 +191,9 @@ public class TestGridAsPointP {
     try (NetcdfFile nf = NetcdfFiles.openInMemory("checkGridAsPointNetcdf.nc", content)) {
       FeatureDataset fd = FeatureDatasetFactoryManager.wrap(FeatureType.STATION,
           NetcdfDatasets.enhance(nf, NetcdfDataset.getDefaultEnhanceMode(), null), null, errlog);
-      assertNotNull(errlog.toString(), fd);
+      assertNotNull(fd, errlog.toString());
       VariableSimpleIF v = fd.getDataVariable(varName);
-      assertNotNull(varName, v);
+      assertNotNull(v, varName);
     }
   }
 }

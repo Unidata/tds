@@ -1,12 +1,11 @@
 /*
- * Copyright (c) 1998-2018 John Caron and University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 John Caron and University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.cdmr;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -27,7 +26,7 @@ import java.lang.invoke.MethodHandles;
  * @author caron
  * @since 12/24/2015.
  */
-@Category(NeedsRdaData.class)
+@NeedsRdaData
 public class TestCdmrTiming {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -48,10 +47,10 @@ public class TestCdmrTiming {
 
       String gridName = "10_metre_V_wind_component_surface";
       Variable vs = ncremote.findVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
       Section section = vs.getShapeAsSection();
-      Assert.assertEquals(3, section.getRank());
+      Assertions.assertEquals(3, section.getRank());
       Section want = Section.builder().appendRange(1).appendRange(section.getRange(1).copyWithStride(stride))
           .appendRange(section.getRange(2).copyWithStride(stride)).build();
 
@@ -81,7 +80,7 @@ public class TestCdmrTiming {
 
       String gridName = "10_metre_V_wind_component_surface";
       Coverage grid = gcs.findCoverage(gridName);
-      Assert.assertNotNull(gridName, grid);
+      Assertions.assertNotNull(grid, gridName);
 
       SubsetParams params = new SubsetParams().setTimePresent().setHorizStride(stride);
 

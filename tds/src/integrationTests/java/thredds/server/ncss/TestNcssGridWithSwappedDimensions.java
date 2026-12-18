@@ -6,9 +6,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import thredds.test.util.TestOnLocalServer;
 import thredds.util.ContentType;
 import ucar.ma2.Array;
@@ -16,12 +15,10 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.NetcdfFiles;
 import ucar.nc2.Variable;
 
-@RunWith(Parameterized.class)
 public class TestNcssGridWithSwappedDimensions {
 
   private static final String FILENAME = "localContent/testDimensionOrder.nc";
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
     List<Object[]> testCases = new ArrayList<>();
 
@@ -39,18 +36,9 @@ public class TestNcssGridWithSwappedDimensions {
     return testCases;
   }
 
-  private final String variableName;
-  private final int rank;
-  private final int size;
-
-  public TestNcssGridWithSwappedDimensions(String variableName, int rank, int size) {
-    this.variableName = variableName;
-    this.rank = rank;
-    this.size = size;
-  }
-
-  @Test
-  public void shouldReturnDataWhenDimensionsAreSwapped() throws IOException {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void shouldReturnDataWhenDimensionsAreSwapped(String variableName, int rank, int size) throws IOException {
     final String endpoint = TestOnLocalServer.withHttpPath("/ncss/grid/" + FILENAME + "?var=" + variableName);
 
     final byte[] content = TestOnLocalServer.getContent(endpoint, HttpServletResponse.SC_OK, ContentType.netcdf);

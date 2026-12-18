@@ -1,6 +1,6 @@
 package thredds.server.services;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 import thredds.util.ContentType;
 import ucar.ma2.Array;

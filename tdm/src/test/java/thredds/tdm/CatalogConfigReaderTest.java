@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2025-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -15,10 +15,10 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -28,19 +28,19 @@ public class CatalogConfigReaderTest {
   static Logger logger = (Logger) LoggerFactory.getLogger(CatalogConfigReader.class);
   private static final ListAppender<ILoggingEvent> listAppender = new ListAppender<>();
 
-  @BeforeClass
+  @BeforeAll
   public static void setupLogger() {
     // create and start a ListAppender
     listAppender.start();
     logger.addAppender(listAppender);
   }
 
-  @After
+  @AfterEach
   public void clearLogs() {
     listAppender.list.clear();
   }
 
-  @AfterClass
+  @AfterAll
   public static void teardownLogger() {
     listAppender.stop();
     logger.detachAppender(listAppender);

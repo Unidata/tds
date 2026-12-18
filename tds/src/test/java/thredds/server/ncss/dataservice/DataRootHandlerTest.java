@@ -1,19 +1,19 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.dataservice;
+package thredds.server.ncss.dataservice;
 
-import static org.junit.Assert.assertNotNull;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import thredds.mock.params.GridPathParams;
 import thredds.mock.web.MockTdsContextLoader;
 import thredds.core.DataRootManager;
@@ -23,10 +23,10 @@ import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class DataRootHandlerTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -36,21 +36,15 @@ public class DataRootHandlerTest {
   @Autowired
   DataRootManager matcher;
 
-  @SpringJUnit4ParameterizedClassRunner.Parameters
   public static List<String[]> getTestParameters() {
     return GridPathParams.getPathInfoAsListOfArrays();
   }
 
-  private String pathInfo;
-
-  public DataRootHandlerTest(String pathInfo) {
-    this.pathInfo = pathInfo;
-  }
-
-  @Test
-  public void testAllRoots() {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testAllRoots(String pathInfo) {
     System.out.printf("pathInfo=%s%n", pathInfo);
-    String datasetPath = AbstractNcssController.getDatasetPath(this.pathInfo);
+    String datasetPath = AbstractNcssController.getDatasetPath(pathInfo);
     DataRootManager.DataRootMatch match = matcher.findDataRootMatch(datasetPath);
     assertNotNull(match);
   }

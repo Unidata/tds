@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -9,10 +9,9 @@ import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.Credentials;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TdsUnitTestCommon;
@@ -30,7 +29,7 @@ import java.lang.invoke.MethodHandles;
  * As a rule, this needs to run against localhost:8443
  * using a pure tomcat server.
  */
-@Category(NotPullRequest.class)
+@NotPullRequest
 public class TestSSH extends TdsUnitTestCommon {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -135,7 +134,7 @@ public class TestSSH extends TdsUnitTestCommon {
   @Test
   public void testSSH() throws Exception {
     String version = System.getProperty("java.version");
-    Assume.assumeTrue("Version must be 1.8 (temporary), not: " + version, version.startsWith("1.8"));
+    Assumptions.assumeTrue(version.startsWith("1.8"), "Version must be 1.8 (temporary), not: " + version);
 
     System.out.println("*** Testing: Simple Https");
 
@@ -146,7 +145,7 @@ public class TestSSH extends TdsUnitTestCommon {
       System.out.println("*** URL: " + url);
       try (HTTPSession session = HTTPFactory.newSession(url)) {
         this.result = invoke(session, url);
-        Assert.assertTrue("Incorrect return code: " + this.result.status, this.result.status == 200);
+        Assertions.assertTrue(this.result.status == 200, "Incorrect return code: " + this.result.status);
       }
     }
   }
@@ -163,7 +162,7 @@ public class TestSSH extends TdsUnitTestCommon {
   @Test
   public void testMutualSSH() throws Exception {
     String version = System.getProperty("java.version");
-    Assume.assumeTrue("Version must be 1.8 (temporary), not: " + version, version.startsWith("1.8"));
+    Assumptions.assumeTrue(version.startsWith("1.8"), "Version must be 1.8 (temporary), not: " + version);
 
     System.out.println("*** Testing: Mutual Https");
 
@@ -175,7 +174,7 @@ public class TestSSH extends TdsUnitTestCommon {
       System.out.println("*** URL: " + url);
       try (HTTPSession session = HTTPFactory.newSession(url)) {
         this.result = invoke(session, url);
-        Assert.assertTrue("Incorrect return code: " + this.result.status, this.result.status == 200);
+        Assertions.assertTrue(this.result.status == 200, "Incorrect return code: " + this.result.status);
       }
     }
   }

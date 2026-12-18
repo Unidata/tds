@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2021-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -11,11 +11,8 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.Arrays;
 import java.util.List;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.ClientCatalogUtil;
@@ -26,24 +23,19 @@ import ucar.unidata.util.test.category.NeedsCdmUnitTest;
  * @author cwardgar
  * @since 2015-10-12
  */
-@RunWith(Enclosed.class)
 public class TestClientCatalogBasic {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @RunWith(Parameterized.class)
   public static class TestLocalClientCatalogBasic {
 
-    @Parameterized.Parameters(name = "{0}")
     public static List<String> getTestParameters() {
       return Arrays.asList("enhancedCat.xml", "TestAlias.xml", "testMetadata.xml", "nestedServices.xml",
           "TestHarvest.xml", "TestFilter.xml");
     }
 
-    @Parameterized.Parameter()
-    public String catalogFragment;
-
-    @Test
-    public void shouldParseLocalCatalog() throws IOException {
+    @ParameterizedTest(name = "[{index}] {0}")
+    @MethodSource("getTestParameters")
+    public void shouldParseLocalCatalog(String catalogFragment) throws IOException {
       final Catalog catalog = ClientCatalogUtil.open(catalogFragment);
       assertThat(catalog).isNotNull();
 
@@ -53,21 +45,17 @@ public class TestClientCatalogBasic {
     }
   }
 
-  @RunWith(Parameterized.class)
-  @Category(NeedsCdmUnitTest.class) // For Metar_Station_Data_fc.cdmr.
+  @NeedsCdmUnitTest // For Metar_Station_Data_fc.cdmr.
   public static class TestRemoteClientCatalogBasic {
 
-    @Parameterized.Parameters(name = "{0}")
     public static List<String> getTestParameters() {
       return Arrays.asList("catalog.xml",
           "catalog/testStationFeatureCollection/catalog.xml?dataset=testStationFeatureCollection/Metar_Station_Data_fc.cdmr");
     }
 
-    @Parameterized.Parameter()
-    public String catalogFragment;
-
-    @Test
-    public void shouldParseRemoteCatalog() throws IOException {
+    @ParameterizedTest(name = "[{index}] {0}")
+    @MethodSource("getTestParameters")
+    public void shouldParseRemoteCatalog(String catalogFragment) throws IOException {
       final Catalog catalog = ClientCatalogUtil.open(TestOnLocalServer.withHttpPath(catalogFragment));
       assertThat(catalog).isNotNull();
 

@@ -8,7 +8,7 @@ package thredds.util;
 import static com.google.common.truth.Truth.assertThat;
 
 import java.util.concurrent.TimeUnit;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TestLocalApiSigner {
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -26,7 +26,7 @@ import java.util.Collection;
  * @since 11/15/13
  */
 
-// @RunWith(SpringJUnit4ParameterizedClassRunner.class)
+// @ExtendWith(SpringExtension.class)
 // @WebAppConfiguration
 // @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"}, loader =
 // MockTdsContextLoader.class)
@@ -38,12 +38,11 @@ public class TestRadarServerUrls {
 
   private MockMvc mockMvc;
 
-  // @Before
+  // @BeforeEach
   public void setup() {
     this.mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
   }
 
-  // @SpringJUnit4ParameterizedClassRunner.Parameters
   public static Collection<Object[]> getTestParameters() {
     return Arrays.asList(new Object[][] {
 
@@ -71,15 +70,9 @@ public class TestRadarServerUrls {
     });
   }
 
-  String path, query;
-
-  public TestRadarServerUrls(String path, String query) {
-    this.path = path;
-    this.query = query;
-  }
-
-  // @Test //LOOK BAIL out
-  public void radarRequest() throws Exception {
+  // @ParameterizedTest(name = "[{index}] {0}") //LOOK BAIL out
+  // @MethodSource("getTestParameters")
+  public void radarRequest(String path, String query) throws Exception {
     String url = (query == null) ? path : path + "?" + query;
     RequestBuilder rb = MockMvcRequestBuilders.get(url).servletPath(path);
     System.err.printf("url = %s%n", url);

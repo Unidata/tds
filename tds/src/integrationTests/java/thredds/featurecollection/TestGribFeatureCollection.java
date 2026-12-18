@@ -3,8 +3,7 @@ package thredds.featurecollection;
 import static com.google.common.truth.Truth.assertThat;
 
 import java.io.IOException;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
@@ -14,7 +13,7 @@ import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 public class TestGribFeatureCollection {
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void shouldReturnCorrectTimeRange() throws IOException {
     final String collection = "HRRR/analysis/";
     final String topPartition = collection + "TP";
@@ -25,7 +24,7 @@ public class TestGribFeatureCollection {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void shouldReturnCorrectTimeRangeFor2DTimeCollection() throws IOException {
     final String collection = "gribCollection/gfsConus80_file/gfsConus80_file-20141024/";
     final String twoD = collection + "TwoD";

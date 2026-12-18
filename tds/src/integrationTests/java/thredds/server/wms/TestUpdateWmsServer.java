@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2022 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE.txt for license information.
  */
 
@@ -20,10 +20,12 @@ import org.jdom2.filter.Filters;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.xpath.XPathExpression;
 import org.jdom2.xpath.XPathFactory;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.AnnotatedElementContext;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.io.TempDirFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.io.IOException;
@@ -35,7 +37,7 @@ import thredds.util.ContentType;
 
 import static com.google.common.truth.Truth.assertThat;
 
-@Ignore("File locks on windows prevent files from being updated")
+@Disabled("File locks on windows prevent files from being updated")
 public class TestUpdateWmsServer {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -46,12 +48,21 @@ public class TestUpdateWmsServer {
   private static final Path SRC_FILE_2 = Paths.get(DIR, "testData.nc");
   private static final String FILENAME = "testUpdate.nc";
 
-  @Rule
-  public TemporaryFolder temporaryFolder = new TemporaryFolder(new File(DIR));
+  /** Create the temporary directory under DIR so that it is served as localContent */
+  public static class LocalContentTempDirFactory implements TempDirFactory {
+    @Override
+    public Path createTempDirectory(AnnotatedElementContext elementContext, ExtensionContext extensionContext)
+        throws IOException {
+      return Files.createTempDirectory(Paths.get(DIR), "junit");
+    }
+  }
+
+  @TempDir(factory = LocalContentTempDirFactory.class)
+  public File temporaryFolder;
 
   @Test
   public void testUpdateFile() throws IOException, JDOMException {
-    final String filePath = temporaryFolder.getRoot().getName() + "/" + FILENAME;
+    final String filePath = temporaryFolder.getName() + "/" + FILENAME;
     final String path = "/wms/localContent/" + filePath + "?service=WMS&version=1.3.0&request=GetCapabilities";
     final String endpoint = TestOnLocalServer.withHttpPath(path);
 
@@ -67,7 +78,7 @@ public class TestUpdateWmsServer {
   }
 
   private void createTestFile(Path srcFile, String filename) throws IOException {
-    Files.copy(srcFile, Paths.get(temporaryFolder.getRoot().toString(), filename), StandardCopyOption.REPLACE_EXISTING);
+    Files.copy(srcFile, Paths.get(temporaryFolder.toString(), filename), StandardCopyOption.REPLACE_EXISTING);
   }
 
   private void checkLayerNameInXml(byte[] result, String expectedLayerName) throws IOException, JDOMException {

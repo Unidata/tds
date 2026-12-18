@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2025-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -9,15 +9,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
@@ -29,12 +26,14 @@ import thredds.mock.web.MockTdsContextLoader;
 import thredds.servlet.filter.LocalApiFilter;
 import thredds.util.LocalApiSigner;
 import ucar.unidata.util.test.category.NeedsCdmUnitTest;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestLocalCollectionController {
 
   @Autowired
@@ -45,7 +44,7 @@ public class TestLocalCollectionController {
   private static LocalApiSigner localApiSigner;
   private static Path keyFile;
 
-  @BeforeClass()
+  @BeforeAll()
   public static void setupSigner() throws IOException {
     String key = "my-tmp-key";
     localApiSigner = new LocalApiSigner(key);
@@ -57,14 +56,14 @@ public class TestLocalCollectionController {
     System.setProperty("tds.local.api.key", keyFile.toAbsolutePath().toString());
   }
 
-  @AfterClass
+  @AfterAll
   public static void tearDown() {
     if (keyFile.toFile().exists()) {
       keyFile.toFile().delete();
     }
   }
 
-  @Before
+  @BeforeEach
   public void setup() {
     this.mockMvc = MockMvcBuilders.webAppContextSetup(wac).addFilter(new LocalApiFilter()).build();
   }

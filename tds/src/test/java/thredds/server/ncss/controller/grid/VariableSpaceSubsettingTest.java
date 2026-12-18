@@ -1,18 +1,19 @@
 /*
- * Copyright (c) 1998-2025 John Caron and University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 John Caron and University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.controller.grid;
+package thredds.server.ncss.controller.grid;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -22,8 +23,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner.Parameters;
 import thredds.mock.params.GridDataParameters;
 import thredds.mock.params.GridPathParams;
 import thredds.mock.web.MockTdsContextLoader;
@@ -43,19 +42,18 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author marcos
  *
  */
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class VariableSpaceSubsettingTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -65,13 +63,6 @@ public class VariableSpaceSubsettingTest {
   private MockMvc mockMvc;
   private RequestBuilder requestBuilder;
 
-  private SupportedFormat format;
-  private String accept;
-  private String pathInfo;
-  private int[][] expectedShapes;
-  private List<String> vars;
-
-  @Parameters
   public static Collection<Object[]> getTestParameters() {
 
     return Arrays.asList(new Object[][] {
@@ -101,18 +92,14 @@ public class VariableSpaceSubsettingTest {
     });
   }
 
-  public VariableSpaceSubsettingTest(SupportedFormat format, int[][] result, String pathInfo, List<String> vars) {
-    this.format = format;
-    this.accept = format.getAliases().get(0);
-    this.expectedShapes = result;
-    this.pathInfo = pathInfo;
-    this.vars = vars;
+  @BeforeEach
+  public void setUp() throws IOException {
+    mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
 
-  @Before
-  public void setUp() throws IOException {
+  private void setUpRequest(SupportedFormat format, String pathInfo, List<String> vars) {
+    String accept = format.getAliases().get(0);
     String servletPath = pathInfo;
-    mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
 
     Iterator<String> it = vars.iterator();
     String varParamVal = it.next();
@@ -125,8 +112,11 @@ public class VariableSpaceSubsettingTest {
         .param("var", varParamVal);
   }
 
-  @Test
-  public void shouldGetVariablesSubset() throws Exception {
+  @ParameterizedTest(name = "[{index}] {0} {2} {3}")
+  @MethodSource("getTestParameters")
+  public void shouldGetVariablesSubset(SupportedFormat format, int[][] expectedShapes, String pathInfo,
+      List<String> vars) throws Exception {
+    setUpRequest(format, pathInfo, vars);
     TestUtils.skipTestIfNetCDF4NotPresent(format);
 
     mockMvc.perform(requestBuilder).andExpect(MockMvcResultMatchers.status().isOk()).andExpect(new ResultMatcher() {

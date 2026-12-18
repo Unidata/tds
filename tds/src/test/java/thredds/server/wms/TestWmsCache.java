@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -18,16 +18,19 @@ import java.util.List;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.joda.time.DateTime;
-import org.junit.*;
-import org.junit.experimental.categories.Category;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.AnnotatedElementContext;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.io.TempDirFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
 import java.lang.invoke.MethodHandles;
 import thredds.mock.web.MockTdsContextLoader;
@@ -35,8 +38,10 @@ import ucar.nc2.dataset.NetcdfDatasets;
 import ucar.nc2.util.cache.FileCacheIF;
 import ucar.unidata.io.RandomAccessFile;
 import ucar.unidata.util.test.category.NeedsCdmUnitTest;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
@@ -54,11 +59,20 @@ public class TestWmsCache {
 
   final private ThreddsWmsServlet threddsWmsServlet = new ThreddsWmsServlet();
 
-  @Rule
-  public TemporaryFolder temporaryFolder = new TemporaryFolder(new File(DIR));
+  // The temporary folder must be created under DIR so that the test file can be accessed via the "localContent" root
+  @TempDir(factory = LocalContentTempDirFactory.class)
+  public File temporaryFolder;
 
-  // @BeforeClass happens before TdsInit so we need @Before
-  @Before
+  public static class LocalContentTempDirFactory implements TempDirFactory {
+    @Override
+    public Path createTempDirectory(AnnotatedElementContext elementContext, ExtensionContext extensionContext)
+        throws IOException {
+      return Files.createTempDirectory(Paths.get(DIR), "junit");
+    }
+  }
+
+  // @BeforeAll happens before TdsInit so we need @BeforeEach
+  @BeforeEach
   public void disableRafCache() {
     // Avoid file locks which prevent files from being updated on windows
     final FileCacheIF rafCache = RandomAccessFile.getGlobalFileCache();
@@ -67,7 +81,7 @@ public class TestWmsCache {
     }
   }
 
-  @AfterClass
+  @AfterAll
   public static void enableRafCache() {
     final FileCacheIF rafCache = RandomAccessFile.getGlobalFileCache();
     if (rafCache != null) {
@@ -75,22 +89,23 @@ public class TestWmsCache {
     }
   }
 
-  @Before
+  @BeforeEach
   public void createTestFiles() throws IOException {
-    File tempFile = temporaryFolder.newFile(FILENAME);
+    File tempFile = new File(temporaryFolder, FILENAME);
+    tempFile.createNewFile();
     TEMP_FILE = tempFile.toPath();
     TEST_PATH = "localContent/" + new File(DIR).toURI().relativize(tempFile.toURI());
     Files.copy(TEST_FILE, TEMP_FILE, StandardCopyOption.REPLACE_EXISTING);
   }
 
-  @Before
+  @BeforeEach
   public void clearNetcdfFileCache() {
     final FileCacheIF cache = NetcdfDatasets.getNetcdfFileCache();
     cache.clearCache(true);
     assertNoneLockedInNetcdfFileCache();
   }
 
-  @After
+  @AfterEach
   public void clearCache() {
     ThreddsWmsServlet.resetCache();
     assertThat(ThreddsWmsServlet.getNumberOfEntries()).isEqualTo(0);
@@ -167,7 +182,7 @@ public class TestWmsCache {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void shouldNotLockAggregationInNetcdfFileCacheAfterCacheReset() throws IOException, ServletException {
     final String testPath = "ExampleNcML/Agg.nc";
     getCapabilities(testPath);

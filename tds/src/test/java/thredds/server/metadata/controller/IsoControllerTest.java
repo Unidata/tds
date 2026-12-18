@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2020-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE.txt for license information.
  */
 
@@ -15,8 +15,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.StringWriter;
 import java.io.Writer;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import thredds.client.catalog.Dataset;
 import thredds.server.metadata.nciso.util.ThreddsTranslatorUtil;
 import thredds.server.metadata.service.EnhancedMetadataService;
@@ -30,7 +30,7 @@ public class IsoControllerTest {
 
   private static File xslFile;
 
-  @BeforeClass
+  @BeforeAll
   public static void setXls() throws IOException {
     xslFile = File.createTempFile("TDS-IsoControllerTest-", null);
     xslFile.deleteOnExit();

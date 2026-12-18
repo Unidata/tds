@@ -5,8 +5,7 @@
 
 package thredds.server.opendap;
 
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -19,7 +18,7 @@ import java.io.*;
 import java.lang.invoke.MethodHandles;
 
 /** Test nc2 dods */
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestOutstandingIssues {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 

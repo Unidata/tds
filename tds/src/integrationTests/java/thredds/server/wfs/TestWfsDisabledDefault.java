@@ -5,7 +5,7 @@
 
 package thredds.server.wfs;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 
 public class TestWfsDisabledDefault {

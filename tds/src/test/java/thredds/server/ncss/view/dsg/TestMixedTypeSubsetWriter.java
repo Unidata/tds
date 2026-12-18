@@ -1,11 +1,10 @@
 package thredds.server.ncss.view.dsg;
 
-import org.junit.Assert;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import thredds.server.ncss.format.SupportedFormat;
 import ucar.nc2.ft.FeatureDatasetPoint;
 import ucar.nc2.ft2.coverage.CoverageCollection;
@@ -19,27 +18,20 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-@RunWith(Parameterized.class)
 public class TestMixedTypeSubsetWriter {
-  @Rule
-  public final TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
     return Arrays.asList(
         new Object[][] {{SupportedFormat.CSV_FILE, "outputAll.csv"}, {SupportedFormat.XML_FILE, "outputAll.xml"},});
   }
 
-  private final SupportedFormat format;
-  private final String expectedResultResource;
-
   private static SubsetParams subsetParams;
   private static FeatureDatasetPoint fdPoint;
 
-  public TestMixedTypeSubsetWriter(SupportedFormat format, String expectedResultResource) throws IOException {
-    this.format = format;
-    this.expectedResultResource = expectedResultResource;
-
+  @BeforeEach
+  public void setUp() throws IOException {
     CoverageCollection gds = CoverageDatasetFactory.open("src/test/content/thredds/public/testdata/testGridAsPoint.nc")
         .getCoverageCollections().get(0);
 
@@ -64,19 +56,20 @@ public class TestMixedTypeSubsetWriter {
     fdPoint = new CoverageAsPoint(gds, varNames, subsetParams).asFeatureDatasetPoint();
   }
 
-  @Test
-  public void testMixedPointTypeWithCoverageAsPoint() throws Exception {
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testMixedPointTypeWithCoverageAsPoint(SupportedFormat format, String expectedResultResource)
+      throws Exception {
     File expectedResultFile = new File(
         getClass().getResource("any_point/" + format.name().toLowerCase() + "/" + expectedResultResource).toURI());
-    File actualResultFile = tempFolder.newFile();
+    File actualResultFile = File.createTempFile("temp", null, tempFolder);
 
     try (OutputStream outFileStream = new BufferedOutputStream(new FileOutputStream(actualResultFile))) {
       DsgSubsetWriter subsetWriterFile =
           DsgSubsetWriterFactory.newInstance(fdPoint, subsetParams, null, outFileStream, format);
       subsetWriterFile.write();
     }
-    Assert.assertTrue(
-        String.format("Files differed:\n\texpected: %s\n\tactual: %s", expectedResultFile, actualResultFile),
-        DsgSubsetTestUtils.compareText(expectedResultFile, actualResultFile));
+    Assertions.assertTrue(DsgSubsetTestUtils.compareText(expectedResultFile, actualResultFile),
+        String.format("Files differed:\n\texpected: %s\n\tactual: %s", expectedResultFile, actualResultFile));
   }
 }

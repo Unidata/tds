@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2021-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package ucar.nc2;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TdsUnitTestCommon;
@@ -72,7 +72,7 @@ public class TestByteRange extends TdsUnitTestCommon {
     if (prop_visual)
       visual(testcase.title, captured);
     if (prop_diff) {
-      Assert.assertTrue("***Fail: Files are different", same(getTitle(), testData_baseline, captured));
+      Assertions.assertTrue(same(getTitle(), testData_baseline, captured), "***Fail: Files are different");
     }
   }
 

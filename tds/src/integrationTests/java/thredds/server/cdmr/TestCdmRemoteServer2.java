@@ -1,13 +1,12 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.cdmr;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.*;
@@ -27,7 +26,7 @@ import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestCdmRemoteServer2 {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -45,24 +44,24 @@ public class TestCdmRemoteServer2 {
         logger.debug("fatalError = {}", dataResult.errLog);
         assert false;
       }
-      Assert.assertNotNull(dataResult.featureDataset);
-      Assert.assertEquals(ucar.nc2.dt.grid.GridDataset.class, dataResult.featureDataset.getClass());
+      Assertions.assertNotNull(dataResult.featureDataset);
+      Assertions.assertEquals(ucar.nc2.dt.grid.GridDataset.class, dataResult.featureDataset.getClass());
 
       GridDataset gds = (GridDataset) dataResult.featureDataset;
       String gridName = "sst";
       VariableSimpleIF vs = gds.getDataVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
       GridDatatype grid = gds.findGridByShortName(gridName);
-      Assert.assertNotNull(gridName, grid);
+      Assertions.assertNotNull(grid, gridName);
 
       GridCoordSystem gcs = grid.getCoordinateSystem();
-      Assert.assertNotNull(gcs);
+      Assertions.assertNotNull(gcs);
       assert null == gcs.getVerticalAxis();
 
       CoordinateAxis time = gcs.getTimeAxis();
-      Assert.assertNotNull("time axis", time);
-      Assert.assertEquals(12, time.getSize());
+      Assertions.assertNotNull(time, "time axis");
+      Assertions.assertEquals(12, time.getSize());
 
       double[] expect = new double[] {366.0, 1096.485, 1826.97, 2557.455, 3287.94, 4018.425, 4748.91, 5479.395, 6209.88,
           6940.365, 7670.85, 8401.335};
@@ -119,25 +118,25 @@ public class TestCdmRemoteServer2 {
 
     DataFactory fac = new DataFactory();
     try (DataFactory.Result dataResult = fac.openFeatureDataset(ds, null)) {
-      Assert.assertTrue(dataResult.errLog.toString(), !dataResult.fatalError);
-      Assert.assertNotNull(dataResult.featureDataset);
-      Assert.assertEquals(ucar.nc2.dt.grid.GridDataset.class, dataResult.featureDataset.getClass());
+      Assertions.assertTrue(!dataResult.fatalError, dataResult.errLog.toString());
+      Assertions.assertNotNull(dataResult.featureDataset);
+      Assertions.assertEquals(ucar.nc2.dt.grid.GridDataset.class, dataResult.featureDataset.getClass());
 
       ucar.nc2.dt.grid.GridDataset gds = (ucar.nc2.dt.grid.GridDataset) dataResult.featureDataset;
       String gridName = "Pressure_surface";
       VariableSimpleIF vs = gds.getDataVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
       GeoGrid grid = gds.findGridByShortName(gridName);
-      Assert.assertNotNull(gridName, grid);
+      Assertions.assertNotNull(grid, gridName);
 
       GridCoordSystem gcs = grid.getCoordinateSystem();
-      Assert.assertNotNull(gcs);
+      Assertions.assertNotNull(gcs);
       assert null == gcs.getVerticalAxis();
 
       CoordinateAxis time = gcs.getTimeAxis();
-      Assert.assertNotNull("time axis", time);
-      Assert.assertEquals(36, time.getSize());
+      Assertions.assertNotNull(time, "time axis");
+      Assertions.assertEquals(36, time.getSize());
 
       Array data = grid.readDataSlice(0, 0, 0, 0);
     }

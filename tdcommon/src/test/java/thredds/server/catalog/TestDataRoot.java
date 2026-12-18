@@ -4,14 +4,11 @@ import static com.google.common.truth.Truth.assertThat;
 
 import java.util.Arrays;
 import java.util.List;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
 public class TestDataRoot {
 
-  @Parameterized.Parameters
   public static List<Object[]> getTestParameters() {
     return Arrays.asList(
         // Negative cases
@@ -38,19 +35,10 @@ public class TestDataRoot {
         new Object[] {"root/foo", "root", "cdms3:bucket?key#delimiter=/", false, "cdms3:bucket?key/foo#delimiter=/"});
   }
 
-  @Parameterized.Parameter(0)
-  public String requestPath;
-  @Parameterized.Parameter(1)
-  public String rootPath;
-  @Parameterized.Parameter(2)
-  public String rootLocation;
-  @Parameterized.Parameter(3)
-  public boolean isFeatureCollection;
-  @Parameterized.Parameter(4)
-  public String expectedFileLocation;
-
-  @Test
-  public void shouldGetFileLocation() {
+  @ParameterizedTest(name = "[{index}] {0}, {1}, {2}, {3}")
+  @MethodSource("getTestParameters")
+  public void shouldGetFileLocation(String requestPath, String rootPath, String rootLocation,
+      boolean isFeatureCollection, String expectedFileLocation) {
     final String location =
         DataRoot.getFileLocationFromRequestPath(requestPath, rootPath, rootLocation, isFeatureCollection);
     assertThat(location).isEqualTo(expectedFileLocation);
