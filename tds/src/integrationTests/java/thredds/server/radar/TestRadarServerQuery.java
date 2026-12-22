@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2024-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.radar;
 
 import jakarta.servlet.http.HttpServletResponse;

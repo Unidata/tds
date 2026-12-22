@@ -1,4 +1,8 @@
-/* Copyright Unidata */
+/*
+ * Copyright (c) 2015-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.dap4;
 
 import org.junit.jupiter.api.Assertions;

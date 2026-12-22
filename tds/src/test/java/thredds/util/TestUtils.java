@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2023-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.util;
 
 import thredds.server.ncss.format.SupportedFormat;

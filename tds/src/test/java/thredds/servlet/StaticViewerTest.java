@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2010-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.servlet;
 
 import org.junit.jupiter.api.Assertions;
