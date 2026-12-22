@@ -76,7 +76,9 @@ tasks {
       }
       // Option to run all tests regardless of environment or resource availability
       if (runAllTests) {
-        doFirst { logger.warn("Running all tests except those explicitly annotated with @Disabled.") }
+        doFirst {
+          logger.warn("Running all tests except those explicitly annotated with @Disabled.")
+        }
       } else {
         // Don't skip tests on Jenkins, except NotJenkins ones.
         if (!isCdmUnitTestDirAvailable && !isJenkins) {
