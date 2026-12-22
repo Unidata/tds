@@ -7,6 +7,7 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import org.akhikhl.gretty.FarmExtension
+import org.akhikhl.gretty.StartBaseTask
 import org.cyclonedx.gradle.CyclonedxDirectTask
 
 plugins {
@@ -474,6 +475,13 @@ tasks.testAll.configure { dependsOn(integrationTests) }
 project.afterEvaluate {
   tasks.findByName("farmBeforeIntegrationTestFreshInstall")?.dependsOn(cleanFreshInstallContentRoot)
 }
+
+// gretty 5.1.0's JacocoHelper proxy does not implement JavaForkOptions.getWorkingDirectory(),
+// causing JacocoTaskExtension.getAsJvmArg() to throw a NullPointerException on gradle
+// 9.9.4 (at least). Look into replacing gretty with testcontainers once docker support is
+// figured out for the thredds-test-environment image.
+//
+tasks.withType<StartBaseTask>().configureEach { jacoco?.isEnabled = false }
 
 tasks.test {
   useJUnitPlatform()
