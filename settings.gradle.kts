@@ -137,7 +137,7 @@ include("tds-platform")
 include("tds-testing-platform")
 
 include(
-  "tds-plugin-bom"
+  "tds-plugin-bom",
 )
 
 // To debug netCDF-Java, uncomment the two includeBuild calls

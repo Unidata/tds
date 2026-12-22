@@ -305,7 +305,7 @@ val compileGwt =
         "-compileReport",
         "-extra",
         extraDir,
-      )
+      ),
     )
     maxHeapSize = "512M"
   }
