@@ -1,9 +1,13 @@
+/*
+ * Copyright (c) 2010-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.tds;
 
 import org.apache.http.client.HttpClient;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -17,7 +21,7 @@ import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.Future;
 
 
-@Ignore("NO WMS Server yet")
+@Disabled("NO WMS Server yet")
 public class PoundTdsWmsTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -33,7 +37,7 @@ public class PoundTdsWmsTest {
   }
 
   @Test
-  @Category(NeedsExternalResource.class)
+  @NeedsExternalResource
   public void hitMl8081TdsWms() throws IOException {
     String curUrl;
     long curUrlResponseSize;
@@ -57,7 +61,7 @@ public class PoundTdsWmsTest {
   }
 
   @Test
-  @Category(NeedsExternalResource.class)
+  @NeedsExternalResource
   public void hitMl8081TdsWms_MultiThreaded() throws IOException, InterruptedException, ExecutionException {
     final int numThreads = 60;
     final int numToRepeat = 5;

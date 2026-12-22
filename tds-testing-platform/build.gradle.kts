@@ -14,7 +14,7 @@ extra["project.title"] = "TDS test-only 3rd party libraries"
 javaPlatform.allowDependencies()
 
 dependencies {
-  api(platform(tdsLibs.junit5.bom))
+  api(platform(tdsLibs.junit.bom))
 
   constraints {
     api(tdsLibs.beust.jcommander)
@@ -22,10 +22,10 @@ dependencies {
     api(tdsLibs.google.truth)
     api(tdsLibs.hamcrest.core)
     api(tdsLibs.jaxen)
-    api(tdsLibs.junit4)
+    api(tdsLibs.junit.jupiterApi)
+    api(tdsLibs.junit.jupiterParams)
     api(tdsLibs.logback.classic)
     api(tdsLibs.mockito.core)
-    api(tdsLibs.pragmatists.junitparams)
     api(tdsLibs.springframework.beans)
     api(tdsLibs.springframework.context)
     api(tdsLibs.springframework.core)
@@ -33,8 +33,8 @@ dependencies {
     api(tdsLibs.ucar.cdmTestUtils)
     api(tdsLibs.xmlunit.core)
 
-    runtime(tdsLibs.junit5.platformLauncher)
-    runtime(tdsLibs.junit5.vintageEngine)
+    runtime(tdsLibs.junit.platformLauncher)
+    runtime(tdsLibs.junit.jupiterEngine)
     runtime(tdsLibs.logback.classic)
   }
 }

@@ -26,8 +26,9 @@ dependencies {
   testImplementation(tdsLibs.google.truth)
   testImplementation(tdsLibs.ucar.cdmTestUtils)
 
-  testCompileOnly(tdsLibs.junit4)
+  testImplementation(tdsLibs.junit.jupiterApi)
+  testImplementation(tdsLibs.junit.jupiterParams)
 
-  testRuntimeOnly(tdsLibs.junit5.platformLauncher)
-  testRuntimeOnly(tdsLibs.junit5.vintageEngine)
+  testRuntimeOnly(tdsLibs.junit.platformLauncher)
+  testRuntimeOnly(tdsLibs.junit.jupiterEngine)
 }

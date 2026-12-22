@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 1998-2018 John Caron and University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 John Caron and University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.catalog;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.*;
@@ -30,15 +30,15 @@ public class TestScanNonDatasets {
     Dataset ds = cat.findDatasetByID("scanLocalHtml/esfgTest.html");
 
     FeatureType ft = ds.getFeatureType();
-    Assert.assertNull(ft);
+    Assertions.assertNull(ft);
 
     Service s = ds.getServiceDefault();
-    Assert.assertNotNull(s);
-    Assert.assertTrue(s.getType() == ServiceType.HTTPServer);
+    Assertions.assertNotNull(s);
+    Assertions.assertTrue(s.getType() == ServiceType.HTTPServer);
 
     String v = ds.findProperty(Dataset.NotAThreddsDataset);
-    Assert.assertNotNull(v);
-    Assert.assertEquals("true", v);
+    Assertions.assertNotNull(v);
+    Assertions.assertEquals("true", v);
   }
 
 }

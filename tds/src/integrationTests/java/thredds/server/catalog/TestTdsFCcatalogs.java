@@ -1,12 +1,14 @@
-/* Copyright */
+/*
+ * Copyright (c) 2015-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.catalog;
 
 import java.nio.charset.StandardCharsets;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -22,12 +24,10 @@ import java.util.Collection;
  * @author caron
  * @since 4/20/2015
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestTdsFCcatalogs {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}{1}")
   public static Collection<Object[]> getTestParameters() {
     return Arrays.asList(new Object[][] {{"catalogGrib", ""}, {"grib/NDFD/CONUS_5km/catalog", ""},
         {"grib/NDFD/CONUS_5km/latest", ""},
@@ -43,25 +43,21 @@ public class TestTdsFCcatalogs {
     });
   }
 
-  @Parameterized.Parameter(value = 0)
-  public String path;
-
-  @Parameterized.Parameter(value = 1)
-  public String query;
-
-  @Test
-  public void testOpenXml() {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}{1}")
+  @MethodSource("getTestParameters")
+  public void testOpenXml(String path, String query) {
     String endpoint = TestOnLocalServer.withHttpPath("catalog/" + path + ".xml" + query);
     byte[] response = TestOnLocalServer.getContent(endpoint, 200, ContentType.xml);
-    Assert.assertNotNull(response);
+    Assertions.assertNotNull(response);
     logger.debug(new String(response, StandardCharsets.UTF_8));
   }
 
-  @Test
-  public void testOpenHtml() {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}{1}")
+  @MethodSource("getTestParameters")
+  public void testOpenHtml(String path, String query) {
     String endpoint = TestOnLocalServer.withHttpPath("catalog/" + path + ".html" + query);
     byte[] response = TestOnLocalServer.getContent(endpoint, 200, ContentType.html);
-    Assert.assertNotNull(response);
+    Assertions.assertNotNull(response);
     logger.debug(new String(response, StandardCharsets.UTF_8));
   }
 }

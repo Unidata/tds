@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package opendap.test;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TdsUnitTestCommon;
@@ -57,7 +57,7 @@ public class TestGrid1 extends TdsUnitTestCommon {
       pass = false;
     }
 
-    Assert.assertTrue("TestGrid1: cannot find dataset", pass);
+    Assertions.assertTrue(pass, "TestGrid1: cannot find dataset");
 
     System.out.println("url: " + url);
 
@@ -83,9 +83,9 @@ public class TestGrid1 extends TdsUnitTestCommon {
         pass = false;
       System.err.println(diffs);
     }
-    Assert.assertTrue("Testing TestGrid1" + getTitle(), pass
+    Assertions.assertTrue(pass
 
-    );
+        , "Testing TestGrid1" + getTitle());
   }
 
   static protected final String BASELINE = " {\n" + "dimensions:\n" + "lat = 2;\n" + "lon = 2;\n" + "variables:\n"

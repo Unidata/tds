@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -12,9 +12,8 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -46,7 +45,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Formatter;
 import java.util.List;
 
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestTdsDodsServer {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -62,7 +61,7 @@ public class TestTdsDodsServer {
     String endpoint = TestOnLocalServer.withHttpPath(
         "/dodsC/scanCdmUnitTests/tds/ncep/NAM_CONUS_20km_selectsurface_20100913_0000.grib2.ascii?Visibility_surface[0:1:0][0:1:0][0:1:0]");
     byte[] result = TestOnLocalServer.getContent(endpoint, 200);
-    Assert.assertNotNull(result);
+    Assertions.assertNotNull(result);
     String results = new String(result, StandardCharsets.UTF_8);
     assert results.contains("scanCdmUnitTests/tds/ncep/NAM_CONUS_20km_selectsurface_20100913_0000.grib2");
     assert results.contains("15636.879");
@@ -76,11 +75,11 @@ public class TestTdsDodsServer {
       HttpGet httpGet = new HttpGet(endpoint);
       HttpResponse response = httpClient.execute(httpGet);
       StatusLine status = response.getStatusLine();
-      Assert.assertEquals(status.getStatusCode(), 403);
+      Assertions.assertEquals(status.getStatusCode(), 403);
       HttpEntity entity = response.getEntity();
-      Assert.assertEquals(entity.getContentType().getValue(), MediaType.TEXT_PLAIN.toString());
+      Assertions.assertEquals(entity.getContentType().getValue(), MediaType.TEXT_PLAIN.toString());
       String responseString = EntityUtils.toString(entity, "UTF-8");
-      Assert.assertTrue(responseString.toLowerCase().contains("request too large"));
+      Assertions.assertTrue(responseString.toLowerCase().contains("request too large"));
     }
   }
 
@@ -92,11 +91,11 @@ public class TestTdsDodsServer {
       HttpGet httpGet = new HttpGet(endpoint);
       HttpResponse response = httpClient.execute(httpGet);
       StatusLine status = response.getStatusLine();
-      Assert.assertEquals(status.getStatusCode(), 403);
+      Assertions.assertEquals(status.getStatusCode(), 403);
       HttpEntity entity = response.getEntity();
-      Assert.assertEquals(entity.getContentType().getValue(), MediaType.TEXT_PLAIN.toString());
+      Assertions.assertEquals(entity.getContentType().getValue(), MediaType.TEXT_PLAIN.toString());
       String responseString = EntityUtils.toString(entity, "UTF-8");
-      Assert.assertTrue(responseString.toLowerCase().contains("request too large"));
+      Assertions.assertTrue(responseString.toLowerCase().contains("request too large"));
     }
   }
 
@@ -142,25 +141,25 @@ public class TestTdsDodsServer {
 
     DataFactory fac = new DataFactory();
     try (DataFactory.Result dataResult = fac.openFeatureDataset(ds, null)) {
-      Assert.assertTrue(dataResult.errLog.toString(), !dataResult.fatalError);
-      Assert.assertNotNull(dataResult.featureDataset);
-      Assert.assertEquals(ucar.nc2.dt.grid.GridDataset.class, dataResult.featureDataset.getClass());
+      Assertions.assertTrue(!dataResult.fatalError, dataResult.errLog.toString());
+      Assertions.assertNotNull(dataResult.featureDataset);
+      Assertions.assertEquals(ucar.nc2.dt.grid.GridDataset.class, dataResult.featureDataset.getClass());
 
       ucar.nc2.dt.grid.GridDataset gds = (ucar.nc2.dt.grid.GridDataset) dataResult.featureDataset;
       String gridName = "Z_sfc";
       VariableSimpleIF vs = gds.getDataVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
       GeoGrid grid = gds.findGridByShortName(gridName);
-      Assert.assertNotNull(gridName, grid);
+      Assertions.assertNotNull(grid, gridName);
 
       GridCoordSystem gcs = grid.getCoordinateSystem();
-      Assert.assertNotNull(gcs);
+      Assertions.assertNotNull(gcs);
       assert null == gcs.getVerticalAxis();
 
       CoordinateAxis time = gcs.getTimeAxis();
-      Assert.assertNotNull("time axis", time);
-      Assert.assertEquals(1, time.getSize());
+      Assertions.assertNotNull(time, "time axis");
+      Assertions.assertEquals(1, time.getSize());
       Array data = time.read();
       Assert2.assertNearlyEquals(102840.0, data.getFloat(0));
     }
@@ -207,7 +206,7 @@ public class TestTdsDodsServer {
           logger.debug("--Compare {}", filename);
           logger.debug("  {}", f);
         }
-        Assert.assertTrue(localPath + " != " + dodsUrl, ok);
+        Assertions.assertTrue(ok, localPath + " != " + dodsUrl);
 
         return 1;
       }
@@ -221,11 +220,11 @@ public class TestTdsDodsServer {
       HttpGet httpGet = new HttpGet(endpoint);
       HttpResponse response = httpClient.execute(httpGet);
       StatusLine status = response.getStatusLine();
-      Assert.assertEquals(200, status.getStatusCode());
+      Assertions.assertEquals(200, status.getStatusCode());
       HttpEntity entity = response.getEntity();
-      Assert.assertEquals(MediaType.TEXT_HTML_VALUE + ";charset=ISO-8859-1", entity.getContentType().getValue());
+      Assertions.assertEquals(MediaType.TEXT_HTML_VALUE + ";charset=ISO-8859-1", entity.getContentType().getValue());
       String responseString = EntityUtils.toString(entity);
-      Assert.assertTrue(responseString.toLowerCase().contains("<b> long_name: </b> x dimension name"));
+      Assertions.assertTrue(responseString.toLowerCase().contains("<b> long_name: </b> x dimension name"));
     }
   }
 }

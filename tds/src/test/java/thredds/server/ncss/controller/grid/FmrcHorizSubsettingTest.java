@@ -1,19 +1,20 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.controller.grid;
+package thredds.server.ncss.controller.grid;
 
 import com.beust.jcommander.internal.Lists;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -21,7 +22,6 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
 import thredds.mock.web.MockTdsContextLoader;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.NetcdfFiles;
@@ -38,13 +38,13 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class FmrcHorizSubsettingTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -53,7 +53,6 @@ public class FmrcHorizSubsettingTest {
 
   private MockMvc mockMvc;
 
-  @SpringJUnit4ParameterizedClassRunner.Parameters
   public static Collection<Object[]> getTestParameters() {
 
     return Arrays.asList(new Object[][] {
@@ -91,26 +90,17 @@ public class FmrcHorizSubsettingTest {
     });
   }
 
-  @Before
+  @BeforeEach
   public void setUp() throws IOException {
     mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
 
   ////////////////////////////////////////////////////////
-  private String pathInfo;
-  private int[][] expectedShapes;
-  private List<String> vars;
-  private ProjectionRect prect;
 
-  public FmrcHorizSubsettingTest(String pathInfo, List<String> vars, int[][] result, ProjectionRect prect) {
-    this.expectedShapes = result;
-    this.pathInfo = pathInfo;
-    this.vars = vars;
-    this.prect = prect;
-  }
-
-  @Test
-  public void shouldSubsetGrid() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {1} {3}")
+  @MethodSource("getTestParameters")
+  public void shouldSubsetGrid(String pathInfo, List<String> vars, int[][] result, ProjectionRect prect)
+      throws Exception {
     System.out.printf("path=%s rect=%s%n", pathInfo, prect.toString2(4));
 
     Iterator<String> it = vars.iterator();
@@ -133,11 +123,12 @@ public class FmrcHorizSubsettingTest {
 
     // Open the binary response in memory
     try (NetcdfFile nf = NetcdfFiles.openInMemory("test_data.ncs", mvc.getResponse().getContentAsByteArray())) {
-      check(new ucar.nc2.dt.grid.GridDataset(NetcdfDatasets.enhance(nf, NetcdfDataset.getDefaultEnhanceMode(), null)));
+      check(new ucar.nc2.dt.grid.GridDataset(NetcdfDatasets.enhance(nf, NetcdfDataset.getDefaultEnhanceMode(), null)),
+          vars, result);
     }
   }
 
-  private void check(ucar.nc2.dt.grid.GridDataset gdsDataset) {
+  private void check(ucar.nc2.dt.grid.GridDataset gdsDataset, List<String> vars, int[][] expectedShapes) {
     assertTrue(gdsDataset.getCalendarDateRange().isPoint());
 
     int count = 0;

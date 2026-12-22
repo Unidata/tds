@@ -1,19 +1,15 @@
 /*
- * Copyright (c) 1998-2025 John Caron and University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 John Caron and University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.ncss.controller.gridaspoint;
 
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -29,12 +25,14 @@ import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 
 import java.util.Arrays;
 import java.util.List;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestGridAsPointMisc {
 
   @Autowired
@@ -42,7 +40,7 @@ public class TestGridAsPointMisc {
 
   private MockMvc mockMvc;
 
-  @Before
+  @BeforeEach
   public void setup() {
     this.mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
   }
@@ -69,7 +67,7 @@ public class TestGridAsPointMisc {
 
       MvcResult mvcResult = this.mockMvc.perform(rb).andExpect(MockMvcResultMatchers.status().isOk()).andReturn();
       String ct = mvcResult.getResponse().getContentType();
-      Assert.assertTrue(ct.startsWith(sf.getMimeType()));
+      Assertions.assertTrue(ct.startsWith(sf.getMimeType()));
     }
   }
 
@@ -84,7 +82,7 @@ public class TestGridAsPointMisc {
 
       MvcResult mvcResult = this.mockMvc.perform(rb).andExpect(MockMvcResultMatchers.status().isOk()).andReturn();
       String ct = mvcResult.getResponse().getContentType();
-      Assert.assertTrue(ct.startsWith(sf.getMimeType()));
+      Assertions.assertTrue(ct.startsWith(sf.getMimeType()));
     }
   }
 
@@ -102,7 +100,7 @@ public class TestGridAsPointMisc {
 
       MvcResult mvcResult = this.mockMvc.perform(rb).andExpect(MockMvcResultMatchers.status().isOk()).andReturn();
       String ct = mvcResult.getResponse().getContentType();
-      Assert.assertTrue(ct.startsWith(sf.getMimeType()));
+      Assertions.assertTrue(ct.startsWith(sf.getMimeType()));
     }
   }
 }

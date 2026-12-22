@@ -1,14 +1,12 @@
 /*
- * Copyright (c) 1998-2018 John Caron and University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 John Caron and University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.catalog;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -27,12 +25,10 @@ import java.util.Collection;
  * @author caron
  * @since 2/18/2016.
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestDataFactory {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static Collection<Object[]> getTestParameters() {
     return Arrays.asList(new Object[][] {
         /// GRIB feature collections
@@ -60,17 +56,10 @@ public class TestDataFactory {
             FeatureType.STATION, ServiceType.CdmRemote},});
   }
 
-  @Parameterized.Parameter(value = 0)
-  public String path;
-
-  @Parameterized.Parameter(value = 1)
-  public FeatureType expectFeature;
-
-  @Parameterized.Parameter(value = 2)
-  public ServiceType expectService;
-
-  @Test
-  public void testOpenFromDataFactory() throws IOException {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testOpenFromDataFactory(String path, FeatureType expectFeature, ServiceType expectService)
+      throws IOException {
     DataFactory fac = new DataFactory();
     try (DataFactory.Result result = fac.openFeatureDataset(path, null)) {
       if (result.fatalError) {
@@ -78,8 +67,8 @@ public class TestDataFactory {
         assert false;
       } else {
         logger.debug("Dataset '{}' opened as type = {}", path, result.featureDataset.getFeatureType());
-        Assert.assertEquals(expectService, result.accessUsed.getService().getType());
-        Assert.assertEquals(expectFeature, result.featureDataset.getFeatureType());
+        Assertions.assertEquals(expectService, result.accessUsed.getService().getType());
+        Assertions.assertEquals(expectFeature, result.featureDataset.getFeatureType());
       }
     }
   }

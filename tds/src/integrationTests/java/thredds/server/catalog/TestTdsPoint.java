@@ -1,9 +1,12 @@
-/* Copyright */
+/*
+ * Copyright (c) 2015-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.catalog;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.*;
@@ -20,7 +23,7 @@ import java.util.List;
  */
 // These tests all rely on collections defined in tds/src/test/content/thredds/catalogs5/pointCatalog5.xml
 // In turn, those collections all have "${cdmUnitTest}" in their spec.
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestTdsPoint {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -33,16 +36,16 @@ public class TestTdsPoint {
                                                                              // PointCollection default
     Catalog cat = TdsLocalCatalog.open(catalog);
     List<Service> services = cat.getServices();
-    Assert.assertEquals(1, services.size());
+    Assertions.assertEquals(1, services.size());
 
     Service service = cat.getServices().get(0);
-    Assert.assertEquals(ServiceType.Compound, service.getType());
-    Assert.assertEquals("PointCollectionServices", service.getName());
+    Assertions.assertEquals(ServiceType.Compound, service.getType());
+    Assertions.assertEquals("PointCollectionServices", service.getName());
 
     List<Service> nested = service.getNestedServices();
-    Assert.assertEquals(1, nested.size());
+    Assertions.assertEquals(1, nested.size());
     Service nestedOne = nested.get(0);
-    Assert.assertEquals(ServiceType.NetcdfSubset, nestedOne.getType());
+    Assertions.assertEquals(ServiceType.NetcdfSubset, nestedOne.getType());
   }
 
   @Test
@@ -50,13 +53,13 @@ public class TestTdsPoint {
     String catalog = "/catalog/testStationFeatureCollection.v5/files/catalog.xml";
     Catalog cat = TdsLocalCatalog.open(catalog);
     List<Service> services = cat.getServices();
-    Assert.assertEquals(2, services.size());
+    Assertions.assertEquals(2, services.size());
 
     Service service = cat.findService(ServiceType.CdmRemote);
-    Assert.assertNotNull(ServiceType.CdmRemote.toString(), service);
+    Assertions.assertNotNull(service, ServiceType.CdmRemote.toString());
 
     service = cat.findService(ServiceType.Resolver);
-    Assert.assertNotNull(ServiceType.Resolver.toString(), service);
+    Assertions.assertNotNull(service, ServiceType.Resolver.toString());
   }
 
   @Test
@@ -67,10 +70,10 @@ public class TestTdsPoint {
     testCat(cat, 0, true, "opendapOnly", 1);
 
     Dataset top = cat.getDatasetsLocal().get(0);
-    Assert.assertTrue(!top.hasAccess());
+    Assertions.assertTrue(!top.hasAccess());
     for (Dataset ds : top.getDatasetsLocal()) {
       if (!(ds instanceof CatalogRef)) {
-        Assert.assertTrue(ds.hasAccess());
+        Assertions.assertTrue(ds.hasAccess());
 
       } else {
         CatalogRef catref = (CatalogRef) ds;
@@ -88,22 +91,22 @@ public class TestTdsPoint {
                                                                                 // local catalog
     Catalog cat = TdsLocalCatalog.open(catalog);
     Service localServices = cat.findService("cdmremoteOnly");
-    Assert.assertNotNull(localServices);
-    Assert.assertEquals(ServiceType.CdmRemote, localServices.getType());
+    Assertions.assertNotNull(localServices);
+    Assertions.assertEquals(ServiceType.CdmRemote, localServices.getType());
 
     Dataset top = cat.getDatasetsLocal().get(0);
-    Assert.assertTrue(!top.hasAccess());
+    Assertions.assertTrue(!top.hasAccess());
     for (Dataset ds : top.getDatasetsLocal()) {
       if (!(ds instanceof CatalogRef)) {
-        Assert.assertTrue(ds.hasAccess());
+        Assertions.assertTrue(ds.hasAccess());
 
       } else {
         CatalogRef catref = (CatalogRef) ds;
         Catalog cat2 = TdsLocalCatalog.openFromURI(catref.getURI());
         localServices = cat2.findService("cdmremoteOnly");
-        Assert.assertNotNull(localServices);
-        Assert.assertEquals(ServiceType.CdmRemote, localServices.getType());
-        Assert.assertNotNull(cat2.findService("Resolver"));
+        Assertions.assertNotNull(localServices);
+        Assertions.assertEquals(ServiceType.CdmRemote, localServices.getType());
+        Assertions.assertNotNull(cat2.findService("Resolver"));
         break;
       }
     }
@@ -113,34 +116,34 @@ public class TestTdsPoint {
       throws IOException {
     if (virtCount > 0) {
       Service virtualServices = cat.findService("VirtualServices");
-      Assert.assertNotNull(virtualServices);
-      Assert.assertEquals(ServiceType.Compound, virtualServices.getType());
-      Assert.assertNotNull(virtualServices.getNestedServices());
-      Assert.assertEquals(virtCount, virtualServices.getNestedServices().size());
+      Assertions.assertNotNull(virtualServices);
+      Assertions.assertEquals(ServiceType.Compound, virtualServices.getType());
+      Assertions.assertNotNull(virtualServices.getNestedServices());
+      Assertions.assertEquals(virtCount, virtualServices.getNestedServices().size());
       for (Service sn : virtualServices.getNestedServices())
-        Assert.assertNotEquals(ServiceType.HTTPServer, sn.getType());
+        Assertions.assertNotEquals(ServiceType.HTTPServer, sn.getType());
     }
 
     if (hasResolver) {
       Service resolverService = cat.findService("Resolver");
-      Assert.assertNotNull(resolverService);
-      Assert.assertEquals(ServiceType.Resolver, resolverService.getType());
+      Assertions.assertNotNull(resolverService);
+      Assertions.assertEquals(ServiceType.Resolver, resolverService.getType());
     } else {
-      Assert.assertNull(cat.findService("Resolver"));
+      Assertions.assertNull(cat.findService("Resolver"));
     }
 
     if (orgName != null) {
       Service orgServices = cat.findService(orgName);
-      Assert.assertNotNull(orgServices);
+      Assertions.assertNotNull(orgServices);
       if (orgCount > 1) {
-        Assert.assertEquals(ServiceType.Compound, orgServices.getType());
-        Assert.assertNotNull(orgServices.getNestedServices());
-        Assert.assertEquals(orgCount, orgServices.getNestedServices().size());
+        Assertions.assertEquals(ServiceType.Compound, orgServices.getType());
+        Assertions.assertNotNull(orgServices.getNestedServices());
+        Assertions.assertEquals(orgCount, orgServices.getNestedServices().size());
         boolean hasFileServer = false;
         for (Service sn : orgServices.getNestedServices())
           if (ServiceType.HTTPServer == sn.getType())
             hasFileServer = true;
-        Assert.assertTrue(hasFileServer);
+        Assertions.assertTrue(hasFileServer);
       }
     }
   }

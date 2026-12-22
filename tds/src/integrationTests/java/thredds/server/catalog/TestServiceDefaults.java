@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -7,9 +7,8 @@ package thredds.server.catalog;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.*;
@@ -33,15 +32,15 @@ public class TestServiceDefaults {
     Catalog cat = TdsLocalCatalog.open(catalog);
 
     Dataset ds = cat.findDatasetByID("testSingleGridDataset");
-    Assert.assertNotNull(ds);
+    Assertions.assertNotNull(ds);
     FeatureType ft = ds.getFeatureType();
-    Assert.assertNotNull(ft);
-    Assert.assertEquals(FeatureType.GRID, ft);
+    Assertions.assertNotNull(ft);
+    Assertions.assertEquals(FeatureType.GRID, ft);
 
     Service s = ds.getServiceDefault();
-    Assert.assertNotNull(s);
-    Assert.assertTrue(s.getType() == ServiceType.Compound);
-    Assert.assertEquals(10, s.getNestedServices().size());
+    Assertions.assertNotNull(s);
+    Assertions.assertTrue(s.getType() == ServiceType.Compound);
+    Assertions.assertEquals(10, s.getNestedServices().size());
   }
 
   @Test
@@ -61,52 +60,52 @@ public class TestServiceDefaults {
   // path="datasetScan/ncss/CONUS_80km_nc/" dataType="Grid"/>
   // In tds/src/test/content/thredds/catalogs5/testServices.xml
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void testStandardServicesDatasetScan() throws IOException {
     String catalog = "/catalog/datasetScan/ncss/CONUS_80km_nc/catalog.xml";
     Catalog cat = TdsLocalCatalog.open(catalog);
 
     Dataset ds = cat.findDatasetByID("datasetScan/ncss/CONUS_80km_nc/GFS_CONUS_80km_20120418_1200.nc");
-    Assert.assertNotNull(ds);
+    Assertions.assertNotNull(ds);
     FeatureType ft = ds.getFeatureType();
-    Assert.assertNotNull(ft);
-    Assert.assertEquals(FeatureType.GRID, ft);
+    Assertions.assertNotNull(ft);
+    Assertions.assertEquals(FeatureType.GRID, ft);
 
     Service s = ds.getServiceDefault();
-    Assert.assertNotNull(s);
+    Assertions.assertNotNull(s);
 
-    Assert.assertTrue(s.getType() == ServiceType.Compound);
-    Assert.assertEquals(10, s.getNestedServices().size());
+    Assertions.assertTrue(s.getType() == ServiceType.Compound);
+    Assertions.assertEquals(10, s.getNestedServices().size());
   }
 
   @Test
   public void testUserDefinedServices() throws IOException {
     String catalog = "/catalog/catalogs5/testServices.xml"; // serviceName ="cdmremoteOnly" from local catalog
     Catalog cat = TdsLocalCatalog.open(catalog);
-    Assert.assertEquals(3, cat.getServices().size());
+    Assertions.assertEquals(3, cat.getServices().size());
 
     check(cat, "all", 11);
     check(cat, "GridServices", 10);
     check(cat, "opendapOnly", 1);
 
     Service localServices = cat.findService("opendapOnly");
-    Assert.assertNotNull(localServices);
-    Assert.assertEquals(ServiceType.OPENDAP, localServices.getType());
+    Assertions.assertNotNull(localServices);
+    Assertions.assertEquals(ServiceType.OPENDAP, localServices.getType());
 
     for (Dataset ds : cat.getDatasetsLocal()) {
       if (ds.getId() != null && ds.getId().equals("testNestedGridDataset")) {
         continue;
       }
       if (!(ds instanceof CatalogRef)) {
-        Assert.assertTrue(ds.hasAccess());
+        Assertions.assertTrue(ds.hasAccess());
 
       } else {
         CatalogRef catref = (CatalogRef) ds;
         Catalog cat2 = TdsLocalCatalog.openFromURI(catref.getURI());
         localServices = cat2.findService(ServiceType.CdmRemote);
-        Assert.assertNotNull(localServices);
-        Assert.assertEquals(ServiceType.CdmRemote, localServices.getType());
-        Assert.assertNull(cat2.findService(ServiceType.Resolver));
+        Assertions.assertNotNull(localServices);
+        Assertions.assertEquals(ServiceType.CdmRemote, localServices.getType());
+        Assertions.assertNull(cat2.findService(ServiceType.Resolver));
         break;
       }
     }
@@ -114,11 +113,11 @@ public class TestServiceDefaults {
 
   private void check(Catalog cat, String serviceName, int count) {
     Service allServices = cat.findService(serviceName);
-    Assert.assertNotNull(allServices);
+    Assertions.assertNotNull(allServices);
     if (count > 1) {
-      Assert.assertEquals(ServiceType.Compound, allServices.getType());
-      Assert.assertNotNull(allServices.getNestedServices());
-      Assert.assertEquals(count, allServices.getNestedServices().size());
+      Assertions.assertEquals(ServiceType.Compound, allServices.getType());
+      Assertions.assertNotNull(allServices.getNestedServices());
+      Assertions.assertEquals(count, allServices.getNestedServices().size());
     }
   }
 

@@ -1,19 +1,20 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.controller.grid;
+package thredds.server.ncss.controller.grid;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -23,8 +24,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner.Parameters;
 import thredds.mock.params.GridDataParameters;
 import thredds.mock.params.GridPathParams;
 import thredds.mock.web.MockTdsContextLoader;
@@ -45,18 +44,17 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.*;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author marcos
  *
  */
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class SpatialSubsettingTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -66,15 +64,9 @@ public class SpatialSubsettingTest {
   private MockMvc mockMvc;
   private RequestBuilder requestBuilder;
 
-  private SupportedFormat format;
-  private String accept;
-  private String pathInfo;
-  private List<String> vars;
-  private double[] latlonRectParams;
   private LatLonRect requestedBBOX;
   private LatLonRect datasetBBOX;
 
-  @Parameters
   public static Collection<Object[]> getTestParameters() {
 
     return Arrays.asList(new Object[][] {
@@ -91,17 +83,14 @@ public class SpatialSubsettingTest {
     });
   }
 
-  public SpatialSubsettingTest(SupportedFormat format, String pathInfo, List<String> vars, double[] latlonRectParams) {
-    this.format = format;
-    this.accept = format.getAliases().get(0);
-    this.pathInfo = pathInfo;
-    this.vars = vars;
-    this.latlonRectParams = latlonRectParams;
-  }
-
-  @Before
+  @BeforeEach
   public void setUp() throws IOException {
     mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
+  }
+
+  private void setUpRequest(SupportedFormat format, String pathInfo, List<String> vars, double[] latlonRectParams)
+      throws IOException {
+    String accept = format.getAliases().get(0);
     String servletPath = pathInfo;
 
     // Creates values for param var
@@ -117,7 +106,7 @@ public class SpatialSubsettingTest {
         .param("east", String.valueOf(latlonRectParams[2])).param("north", String.valueOf(latlonRectParams[3]))
         .param("accept", accept);
 
-    String datasetPath = AbstractNcssController.getDatasetPath(this.pathInfo);
+    String datasetPath = AbstractNcssController.getDatasetPath(pathInfo);
     GridDataset gds = DatasetHandlerAdapter.openGridDataset(datasetPath);
     assert (gds != null);
 
@@ -127,8 +116,11 @@ public class SpatialSubsettingTest {
     gds.close();
   }
 
-  @Test
-  public void shouldGetVariablesSubset() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {1} {3}")
+  @MethodSource("getTestParameters")
+  public void shouldGetVariablesSubset(SupportedFormat format, String pathInfo, List<String> vars,
+      double[] latlonRectParams) throws Exception {
+    setUpRequest(format, pathInfo, vars, latlonRectParams);
     TestUtils.skipTestIfNetCDF4NotPresent(format);
 
     // gridDataController.getGridSubset(params, validationResult, response);

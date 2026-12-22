@@ -189,33 +189,39 @@ dependencies {
   testImplementation(tdsLibs.hamcrest.core)
   testImplementation(tdsLibs.jaxen) // Needed for XPath operations in mock tests
   testImplementation(tdsLibs.logback.classic)
-  testImplementation(tdsLibs.pragmatists.junitparams)
   testImplementation(tdsLibs.springframework.springTest)
   testImplementation(tdsLibs.ucar.cdmTestUtils)
   testImplementation(tdsLibs.xmlunit.core)
 
-  testCompileOnly(tdsLibs.junit4)
+  testImplementation(tdsLibs.junit.jupiterApi)
+  testImplementation(tdsLibs.junit.jupiterParams)
 
-  testRuntimeOnly(tdsLibs.junit5.platformLauncher)
-  testRuntimeOnly(tdsLibs.junit5.vintageEngine)
+  testRuntimeOnly(tdsLibs.junit.platformLauncher)
+  testRuntimeOnly(tdsLibs.junit.jupiterEngine)
 
   // integration test
+  integrationTestsImplementation(platform(project(":tds-testing-platform")))
+
   integrationTestsImplementation(project(":tds-test-utils"))
 
   integrationTestsImplementation(tdsLibs.google.truth)
-  integrationTestsImplementation(tdsLibs.junit4)
+  integrationTestsImplementation(tdsLibs.junit.jupiterApi)
+  integrationTestsImplementation(tdsLibs.junit.jupiterParams)
   integrationTestsImplementation(tdsLibs.springframework.springTest)
   integrationTestsImplementation(tdsLibs.ucar.cdmTestUtils)
 
-  integrationTestsRuntimeOnly(tdsLibs.junit5.platformLauncher)
-  integrationTestsRuntimeOnly(tdsLibs.junit5.vintageEngine)
+  integrationTestsRuntimeOnly(tdsLibs.junit.platformLauncher)
+  integrationTestsRuntimeOnly(tdsLibs.junit.jupiterEngine)
 
   // fresh installation tests
+  freshInstallTestsImplementation(platform(project(":tds-testing-platform")))
+
   freshInstallTestsImplementation(project(":tdcommon"))
   freshInstallTestsImplementation(project(":tds-test-utils"))
 
   freshInstallTestsImplementation(tdsLibs.google.truth)
-  freshInstallTestsImplementation(tdsLibs.junit4)
+  freshInstallTestsImplementation(tdsLibs.junit.jupiterApi)
+  freshInstallTestsImplementation(tdsLibs.junit.jupiterParams)
   freshInstallTestsImplementation(tdsLibs.slf4j.api)
   freshInstallTestsImplementation(tdsLibs.springframework.beans)
   freshInstallTestsImplementation(tdsLibs.springframework.context)
@@ -223,8 +229,8 @@ dependencies {
   freshInstallTestsImplementation(tdsLibs.ucar.cdmTestUtils)
   freshInstallTestsImplementation(tdsLibs.xmlunit.core)
 
-  freshInstallTestsRuntimeOnly(tdsLibs.junit5.platformLauncher)
-  freshInstallTestsRuntimeOnly(tdsLibs.junit5.vintageEngine)
+  freshInstallTestsRuntimeOnly(tdsLibs.junit.platformLauncher)
+  freshInstallTestsRuntimeOnly(tdsLibs.junit.jupiterEngine)
 }
 
 // without the "-parameters" compile option, we get failures like
@@ -364,8 +370,6 @@ val copyWebappFilesForTests =
 
 tasks.processTestResources { dependsOn(copyWebappFilesForTests) }
 
-tasks.withType(Test::class.java).configureEach { exclude("**/migrateToJunit5/**") }
-
 ////////////////////////////////////////
 // integration tests and gretty tasks //
 ////////////////////////////////////////
@@ -443,6 +447,7 @@ val freshInstallTests =
     //        ...
     //        at
     // thredds.tds.TestFreshTdsInstall.shouldReturnExpectedClientCatalog(TestFreshTdsInstall.java:72)
+    // Saxon comes in through nciso-common - possibly look into replacing the use of saxon upstream
     systemProperty(
       "javax.xml.transform.TransformerFactory",
       "com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl",

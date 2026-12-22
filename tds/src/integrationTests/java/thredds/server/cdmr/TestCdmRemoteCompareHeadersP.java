@@ -1,17 +1,15 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.cdmr;
 
 import org.apache.commons.io.filefilter.SuffixFileFilter;
-import org.junit.AfterClass;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -34,8 +32,7 @@ import java.util.ArrayList;
 import java.util.Formatter;
 import java.util.List;
 
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestCdmRemoteCompareHeadersP {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -44,12 +41,11 @@ public class TestCdmRemoteCompareHeadersP {
 
   static int total, success;
 
-  @AfterClass
+  @AfterAll
   static public void show() {
     System.out.printf("success = %d/%d %n", success, total);
   }
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
 
     List<Object[]> result = new ArrayList<>(500);
@@ -100,14 +96,9 @@ public class TestCdmRemoteCompareHeadersP {
 
   /////////////////////////////////////////////////////////////
 
-  public TestCdmRemoteCompareHeadersP(String filename) {
-    this.filename = filename;
-  }
-
-  String filename;
-
-  @Test
-  public void doOne() throws IOException {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void doOne(String filename) throws IOException {
     String name = filename.substring(contentRoot.length()).replace("\\", "/");
     String remote = TestOnLocalServer.withHttpPath(urlPath + name);
     total++;
@@ -128,7 +119,7 @@ public class TestCdmRemoteCompareHeadersP {
         System.out.printf("--Compare %s to %s%n", local, remote);
         System.out.printf("  %s%n", f);
       }
-      Assert.assertTrue(local + " != " + remote, ok);
+      Assertions.assertTrue(ok, local + " != " + remote);
     }
     return 1;
   }
@@ -143,7 +134,7 @@ public class TestCdmRemoteCompareHeadersP {
         System.out.printf("--Compare %s to %s%n", local, remote);
         System.out.printf("  %s%n", f);
       }
-      Assert.assertTrue(local + " != " + remote, ok);
+      Assertions.assertTrue(ok, local + " != " + remote);
     }
     return 1;
   }

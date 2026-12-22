@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2024 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE.txt for license information.
  */
 
@@ -9,7 +9,7 @@ import static com.google.common.truth.Truth.assertThat;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 
 

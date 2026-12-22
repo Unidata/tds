@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -11,7 +11,7 @@ import opendap.servers.ServerDDS;
 import opendap.servers.ServerMethods;
 import opendap.servlet.AsciiWriter;
 import opendap.servlet.GuardedDataset;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TdsUnitTestCommon;
@@ -189,7 +189,7 @@ public class TestCEEvaluator extends TdsUnitTestCommon {
       }
     }
     if (!pass)
-      org.junit.Assert.assertTrue("TestCeParser", pass);
+      org.junit.jupiter.api.Assertions.assertTrue(pass, "TestCeParser");
   }
 
 

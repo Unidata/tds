@@ -1,9 +1,12 @@
+/*
+ * Copyright (c) 2013-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.catalog;
 
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -21,12 +24,10 @@ import java.util.List;
  * @author caron
  * @since 10/23/13
  */
-@RunWith(Parameterized.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestCatalogMapping {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
 
     List<Object[]> result = new ArrayList<>(10);
@@ -46,14 +47,9 @@ public class TestCatalogMapping {
     return result;
   }
 
-  String catPath;
-
-  public TestCatalogMapping(String catPath) {
-    this.catPath = catPath;
-  }
-
-  @Test
-  public void testRead() throws IOException {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testRead(String catPath) throws IOException {
 
     if (catPath.endsWith(".xml")) {
       Catalog cat = TdsLocalCatalog.open(catPath);

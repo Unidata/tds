@@ -1,7 +1,12 @@
+/*
+ * Copyright (c) 2010-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.servlet;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -15,7 +20,7 @@ import java.lang.invoke.MethodHandles;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class StaticViewerTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -43,12 +48,12 @@ public class StaticViewerTest {
     ViewerLinkProvider sv = ViewerServiceImpl.getStaticView();
     List<ViewerLinkProvider.ViewerLink> viewerLinks = sv.getViewerLinks(ds1, request);
     assertNotNull(viewerLinks);
-    Assert.assertEquals(1, viewerLinks.size());
+    Assertions.assertEquals(1, viewerLinks.size());
 
     ViewerLinkProvider.ViewerLink vl = viewerLinks.get(0);
     assertNotNull(vl);
-    Assert.assertEquals("DS info", vl.getTitle());
-    Assert.assertEquals(host + contextPath + "/dodsC" + "/test/ds1.nc.info", vl.getUrl());
+    Assertions.assertEquals("DS info", vl.getTitle());
+    Assertions.assertEquals(host + contextPath + "/dodsC" + "/test/ds1.nc.info", vl.getUrl());
   }
 
   @Test
@@ -74,12 +79,12 @@ public class StaticViewerTest {
     ViewerLinkProvider sv = ViewerServiceImpl.getStaticView();
     List<ViewerLinkProvider.ViewerLink> viewerLinks = sv.getViewerLinks(ds1, request);
     assertNotNull(viewerLinks);
-    Assert.assertEquals(1, viewerLinks.size());
+    Assertions.assertEquals(1, viewerLinks.size());
 
     ViewerLinkProvider.ViewerLink vl = viewerLinks.get(0);
     assertNotNull(vl);
-    Assert.assertEquals("ODAP DS info", vl.getTitle());
-    Assert.assertEquals(host + contextPath + "/dodsC" + "/test/ds1.nc.info", vl.getUrl());
+    Assertions.assertEquals("ODAP DS info", vl.getTitle());
+    Assertions.assertEquals(host + contextPath + "/dodsC" + "/test/ds1.nc.info", vl.getUrl());
   }
 
   @Test
@@ -105,12 +110,12 @@ public class StaticViewerTest {
     ViewerLinkProvider sv = ViewerServiceImpl.getStaticView();
     List<ViewerLinkProvider.ViewerLink> viewerLinks = sv.getViewerLinks(ds1, request);
     assertNotNull(viewerLinks);
-    Assert.assertEquals(1, viewerLinks.size());
+    Assertions.assertEquals(1, viewerLinks.size());
 
     ViewerLinkProvider.ViewerLink vl = viewerLinks.get(0);
     assertNotNull(vl);
-    Assert.assertEquals("RemoteWms DS info", vl.getTitle());
-    Assert.assertEquals("http://server/thredds/wms/test/ds1.nc.info", vl.getUrl());
+    Assertions.assertEquals("RemoteWms DS info", vl.getTitle());
+    Assertions.assertEquals("http://server/thredds/wms/test/ds1.nc.info", vl.getUrl());
   }
 
   private Dataset constructCatalogAndAssertAsExpected(URI docBaseUri, String catalogAsString) {
@@ -125,10 +130,10 @@ public class StaticViewerTest {
 
     List<Dataset> datasets = cat.getDatasets();
     assertNotNull(datasets);
-    Assert.assertEquals(1, datasets.size());
+    Assertions.assertEquals(1, datasets.size());
     Dataset ds1 = datasets.get(0);
     assertNotNull(ds1);
-    Assert.assertEquals("ds 1", ds1.getName());
+    Assertions.assertEquals("ds 1", ds1.getName());
     return ds1;
   }
 

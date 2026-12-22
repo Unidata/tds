@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2023-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package opendap.test;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -8,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.util.Arrays;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 import ucar.ma2.Array;
 import ucar.nc2.NetcdfFile;

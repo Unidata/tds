@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -16,12 +16,10 @@ import org.jdom2.output.XMLOutputter;
 import org.jdom2.xpath.XPath;
 import org.jdom2.xpath.XPathExpression;
 import org.jdom2.xpath.XPathFactory;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -49,18 +47,18 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Consistency of calendar dates across services: ncss, wms, wcs
  */
 
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class ConsistentDatesTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Rule
-  public final TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
   private static final boolean show = true;
 
   private final String[] expectedDateTime = {"0000-01-16T06:00:00Z", // these are the actual dates from
@@ -74,7 +72,7 @@ public class ConsistentDatesTest {
   private final List<String> expectedDatesAsDateTime = Collections.unmodifiableList(Arrays.asList(expectedDateTime));
 
   @Test
-  @Ignore("WMS not working")
+  @Disabled("WMS not working")
   public void checkWMSDates() throws JDOMException, IOException {
     String endpoint = TestOnLocalServer.withHttpPath(
         "/wms/cdmUnitTest/ncss/climatology/PF5_SST_Climatology_Monthly_1985_2001.nc?service=WMS&version=1.3.0&request=GetCapabilities");
@@ -223,7 +221,7 @@ public class ConsistentDatesTest {
     byte[] result = TestOnLocalServer.getContent(endpoint, 200, ContentType.netcdf);
 
     ByteArrayInputStream is = new ByteArrayInputStream(result);
-    File tmpFile = tempFolder.newFile();
+    File tmpFile = File.createTempFile("temp", null, tempFolder);
     System.out.printf("Write file to %s%n", tmpFile.getAbsolutePath());
     IO.appendToFile(is, tmpFile.getAbsolutePath());
 
@@ -233,13 +231,13 @@ public class ConsistentDatesTest {
     CoordinateAxis1DTime tAxis = CoordinateAxis1DTime.factory(ds, ds.findCoordinateAxis("time"), null);
     List<CalendarDate> dates = tAxis.getCalendarDates();
     assert dates != null;
-    Assert.assertEquals(expectedCalendarDatesList.size(), dates.size());
+    Assertions.assertEquals(expectedCalendarDatesList.size(), dates.size());
 
     int count = 0;
     for (CalendarDate cd : dates) {
       CalendarDate ecd = expectedCalendarDatesList.get(count++);
-      Assert.assertEquals(ecd.getMillis(), cd.getMillis());
-      Assert.assertEquals(ecd, cd);
+      Assertions.assertEquals(ecd.getMillis(), cd.getMillis());
+      Assertions.assertEquals(ecd, cd);
     }
   }
 }

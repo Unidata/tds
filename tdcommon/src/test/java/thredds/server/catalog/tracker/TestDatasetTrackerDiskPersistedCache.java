@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2025-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -7,19 +7,19 @@ package thredds.server.catalog.tracker;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.Set;
 import org.jdom2.Element;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.Dataset;
@@ -28,13 +28,13 @@ import thredds.client.catalog.ServiceType;
 public class TestDatasetTrackerDiskPersistedCache {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Rule
-  public final TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
 
   @Test
   public void shouldNotTrackDatasetWithoutNcmlAndRestrictions() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 1)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 1)) {
       assertThat(datasetTracker.getCount()).isEqualTo(0);
 
       final Dataset dataset = Dataset.makeStandalone("path", "featureType", "dataFormat", "serviceType");
@@ -46,7 +46,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldTrackDatasetWithShortNcml() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 1)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 1)) {
       assertThat(datasetTracker.getCount()).isEqualTo(0);
 
       datasetTracker.trackDataset(1, mockDataset(100, "path"), null);
@@ -57,7 +57,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldTrackDatasetWithLongNcml() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 1)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 1)) {
       assertThat(datasetTracker.getCount()).isEqualTo(0);
       datasetTracker.trackDataset(1, mockDataset(10_000, "path"), null);
       assertThat(datasetTracker.getCount()).isEqualTo(1);
@@ -67,7 +67,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldTrackMultipleDatasetsWithNcml() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 10)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 10)) {
       assertThat(datasetTracker.getCount()).isEqualTo(0);
 
       datasetTracker.trackDataset(1, mockDataset(100, "path1"), null);
@@ -80,7 +80,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldReturnNcml() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 1)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 1)) {
       datasetTracker.trackDataset(1, mockDataset(100, "path"), null);
 
       final XMLOutputter xmlOut = new XMLOutputter(Format.getCompactFormat());
@@ -94,7 +94,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldFindRestrictionForEverySpellingOfThePath() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 10)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 10)) {
       datasetTracker.trackDataset(1, restrictedDataset("a/b.nc", "role"), null);
       for (String spelling : SPELLINGS) {
         assertWithMessage(spelling).that(datasetTracker.findResourceControl(spelling)).isEqualTo("role");
@@ -106,7 +106,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldStoreCatalogPathWithExtraSlashesCanonically() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 10)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 10)) {
       // e.g. a Zarr store declared with a trailing slash
       datasetTracker.trackDataset(1, restrictedDataset("/a/b.nc/", "role"), null);
       for (String spelling : SPELLINGS) {
@@ -118,7 +118,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldFindNcmlAndServicesForEverySpellingOfThePath() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 10)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 10)) {
       datasetTracker.trackDataset(1, mockDataset(100, "a/b.nc"), Set.of(ServiceType.HTTPServer), null);
       for (String spelling : SPELLINGS) {
         assertWithMessage(spelling).that(datasetTracker.findNcml(spelling)).isNotNull();
@@ -131,7 +131,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldNotTrackInvalidPath() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 10)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 10)) {
       assertThat(datasetTracker.trackDataset(1, restrictedDataset("a/../b.nc", "role"), null)).isFalse();
       assertThat(datasetTracker.getCount()).isEqualTo(0);
     }
@@ -140,7 +140,7 @@ public class TestDatasetTrackerDiskPersistedCache {
   @Test
   public void shouldRejectLookupOfInvalidPath() throws IOException {
     try (DatasetTrackerDiskPersistedCache datasetTracker =
-        new DatasetTrackerDiskPersistedCache(tempFolder.getRoot().getAbsolutePath(), 10)) {
+        new DatasetTrackerDiskPersistedCache(tempFolder.getAbsolutePath(), 10)) {
       datasetTracker.trackDataset(1, restrictedDataset("a/b.nc", "role"), null);
       assertThrows(IllegalArgumentException.class, () -> datasetTracker.findResourceControl("a/./b.nc"));
     }

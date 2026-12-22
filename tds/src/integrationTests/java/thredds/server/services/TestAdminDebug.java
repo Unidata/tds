@@ -1,13 +1,16 @@
+/*
+ * Copyright (c) 2015-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.services;
 
 import java.nio.charset.StandardCharsets;
 import org.apache.http.HttpStatus;
 import org.apache.http.auth.Credentials;
 import org.apache.http.auth.UsernamePasswordCredentials;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -23,8 +26,7 @@ import ucar.unidata.util.test.category.NotPullRequest;
  * @author caron
  * @since 7/6/2015
  */
-@Category(NotPullRequest.class)
-@RunWith(Parameterized.class)
+@NotPullRequest
 public class TestAdminDebug {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -32,7 +34,6 @@ public class TestAdminDebug {
   private static Credentials goodCred = new UsernamePasswordCredentials("tds", "secret666");
   private static Credentials badCred = new UsernamePasswordCredentials("bad", "worse");
 
-  @Parameterized.Parameters(name = "{0}")
   public static List<Object[]> getTestParameters() {
     List<Object[]> result = new ArrayList<>(10);
     result.add(new Object[] {"admin/debug?General/showTdsContext"});
@@ -46,14 +47,9 @@ public class TestAdminDebug {
 
   ///////////////////////////////
 
-  String path;
-
-  public TestAdminDebug(String path) {
-    this.path = path;
-  }
-
-  @Test
-  public void testOpenHtml() {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testOpenHtml(String path) {
     String endpoint = urlPrefix + path;
     byte[] response = TestOnLocalServer.getContent(goodCred, endpoint, new int[] {200}, ContentType.html);
     if (response != null) {
@@ -61,8 +57,9 @@ public class TestAdminDebug {
     }
   }
 
-  @Test
-  public void testOpenHtmlFail() {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void testOpenHtmlFail(String path) {
     String endpoint = urlPrefix + path;
     byte[] response = TestOnLocalServer.getContent(badCred, endpoint,
         new int[] {HttpStatus.SC_UNAUTHORIZED, HttpStatus.SC_FORBIDDEN}, ContentType.html);

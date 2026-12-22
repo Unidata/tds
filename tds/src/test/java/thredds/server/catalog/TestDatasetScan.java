@@ -1,14 +1,13 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.catalog;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.Catalog;
@@ -46,14 +45,14 @@ import java.util.List;
  *        2. -Dtds.content.root.path=.../tds/src/test/content
  */
 
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestDatasetScan {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   private static final boolean showCats = true;
   private static final String CATALOG = "thredds/server/catalog/TestDatasetScan.xml";
 
-  @Before
+  @BeforeEach
   public void setup() {
     AliasTranslator.addAlias("${cdmUnitTest}", TestDir.cdmUnitTestDir);
     StandardService ss = StandardService.resolver;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2025-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -8,8 +8,8 @@ package thredds.exp.enhancement.vectorize;
 import static com.google.common.truth.Truth.assertThat;
 
 import java.io.IOException;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import thredds.client.catalog.Access;
 import thredds.client.catalog.Catalog;
 import thredds.client.catalog.Dataset;
@@ -26,7 +26,7 @@ public class TestVectorize {
   private static Dataset dsNcmlCat;
   private static DataFactory fac = new DataFactory();
 
-  @BeforeClass
+  @BeforeAll
   public static void setup() {
     Catalog cat = TdsLocalCatalog.open("/catalog/catalog.xml");
     dsNcmlFile = cat.findDatasetByID("vectorizeNcmlFile");

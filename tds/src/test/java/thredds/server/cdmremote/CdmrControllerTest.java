@@ -1,17 +1,23 @@
-package thredds.migrateToJunit5.server.cdmremote;
+/*
+ * Copyright (c) 2013-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
+package thredds.server.cdmremote;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.jdom2.Document;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -20,7 +26,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
 import thredds.mock.web.MockTdsContextLoader;
 import thredds.util.ContentType;
 import thredds.util.xml.NcmlParserUtil;
@@ -33,11 +38,11 @@ import java.lang.invoke.MethodHandles;
 import java.util.Arrays;
 import java.util.Collection;
 
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class CdmrControllerTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -46,12 +51,11 @@ public class CdmrControllerTest {
 
   private MockMvc mockMvc;
 
-  @Before
+  @BeforeEach
   public void setup() {
     this.mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
   }
 
-  @SpringJUnit4ParameterizedClassRunner.Parameters
   public static Collection<Object[]> getTestParameters() {
     return Arrays.asList(new Object[][] {
         {"/cdmremote/NCOF/POLCOMS/IRISH_SEA/files/20060925_0600.nc", 5, 12, 16, "Precipitable_water(0:1,43:53,20:40)"}, // FMRC
@@ -64,19 +68,10 @@ public class CdmrControllerTest {
     });
   }
 
-  String path, dataReq;
-  int ndims, natts, nvars;
-
-  public CdmrControllerTest(String path, int ndims, int natts, int nvars, String dataReq) {
-    this.path = path;
-    this.ndims = ndims;
-    this.natts = natts;
-    this.nvars = nvars;
-    this.dataReq = dataReq;
-  }
-
-  @Test
-  public void cdmRemoteRequestCapabilitiesTest() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void cdmRemoteRequestCapabilitiesTest(String path, int ndims, int natts, int nvars, String dataReq)
+      throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "capabilities");
 
     logger.debug("{}?req=capabilities", path);
@@ -97,8 +92,9 @@ public class CdmrControllerTest {
      */
   }
 
-  @Test
-  public void cdmRemoteRequestCdlTest() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void cdmRemoteRequestCdlTest(String path, int ndims, int natts, int nvars, String dataReq) throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "cdl");
 
     MvcResult result = this.mockMvc.perform(rb).andExpect(MockMvcResultMatchers.status().is(200))
@@ -110,8 +106,9 @@ public class CdmrControllerTest {
     result.getResponse().getDateHeader("Last-Modified");
   }
 
-  @Test
-  public void cdmRemoteRequestNcmlTest() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void cdmRemoteRequestNcmlTest(String path, int ndims, int natts, int nvars, String dataReq) throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "ncml");
 
     MvcResult result = this.mockMvc.perform(rb).andExpect(MockMvcResultMatchers.status().is(200))
@@ -129,13 +126,15 @@ public class CdmrControllerTest {
     int hasVars = NcmlParserUtil.getNcmlElements("//variable", doc).size();
 
     // Not really checking the content just the number of elements
-    assertEquals(this.ndims, hasDims);
-    assertEquals(this.natts, hasAtts);
-    assertEquals(this.nvars, hasVars);
+    assertEquals(ndims, hasDims);
+    assertEquals(natts, hasAtts);
+    assertEquals(nvars, hasVars);
   }
 
-  @Test
-  public void cdmRemoteRequestHeaderTest() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void cdmRemoteRequestHeaderTest(String path, int ndims, int natts, int nvars, String dataReq)
+      throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "header");
 
     MvcResult result = this.mockMvc.perform(rb).andExpect(MockMvcResultMatchers.status().is(200))
@@ -152,8 +151,9 @@ public class CdmrControllerTest {
     cdmr.close();
   }
 
-  @Test
-  public void cdmRemoteRequestDataTest() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void cdmRemoteRequestDataTest(String path, int ndims, int natts, int nvars, String dataReq) throws Exception {
     RequestBuilder rb = MockMvcRequestBuilders.get(path).servletPath(path).param("req", "data").param("var", dataReq);
 
     MvcResult result = this.mockMvc.perform(rb).andExpect(MockMvcResultMatchers.status().is(200))

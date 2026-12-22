@@ -1,10 +1,13 @@
-/* Copyright Unidata */
+/*
+ * Copyright (c) 2015-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.dap4;
 
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.*;
@@ -21,8 +24,8 @@ import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 
-@Ignore("TODO unignore when dap4 is working!")
-@Category(NeedsCdmUnitTest.class)
+@Disabled("TODO unignore when dap4 is working!")
+@NeedsCdmUnitTest
 public class TestDap4 {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -36,13 +39,13 @@ public class TestDap4 {
 
     DataFactory fac = new DataFactory();
     try (DataFactory.Result dataResult = fac.openFeatureDataset(ds, null)) {
-      Assert.assertNotNull("dataResult", dataResult);
+      Assertions.assertNotNull(dataResult, "dataResult");
       if (dataResult.fatalError) {
         System.out.printf("fatalError= %s%n", dataResult.errLog);
         assert false;
       }
-      Assert.assertNotNull("GridDataset", dataResult.featureDataset);
-      Assert.assertEquals("dap4 service", ServiceType.DAP4, dataResult.accessUsed.getService().getType());
+      Assertions.assertNotNull(dataResult.featureDataset, "GridDataset");
+      Assertions.assertEquals(ServiceType.DAP4, dataResult.accessUsed.getService().getType(), "dap4 service");
 
       GridDataset gds = (GridDataset) dataResult.featureDataset;
       NetcdfFile nc = gds.getNetcdfFile();
@@ -56,10 +59,10 @@ public class TestDap4 {
       assert null == gcs.getVerticalAxis();
 
       CoordinateAxis1D time = gcs.getTimeAxis1D();
-      Assert.assertNotNull("time axis", time);
+      Assertions.assertNotNull(time, "time axis");
       double[] expect = new double[] {0., 6.0, 12.0, 18.0};
       double[] have = time.getCoordValues();
-      Assert.assertArrayEquals(expect, have, Misc.defaultMaxRelativeDiffDouble);
+      Assertions.assertArrayEquals(expect, have, Misc.defaultMaxRelativeDiffDouble);
     }
   }
 }

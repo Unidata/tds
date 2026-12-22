@@ -1,10 +1,14 @@
+/*
+ * Copyright (c) 2022-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.notebook;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockHttpServletRequest;
 import thredds.client.catalog.Catalog;
 import thredds.client.catalog.Dataset;
@@ -84,8 +88,8 @@ public class TestNotebookService {
     assertThat(nbData.isValidForDataset(notAMatch)).isFalse();
   }
 
-  @Rule
-  public TemporaryFolder temporaryFolder = new TemporaryFolder();
+  @TempDir
+  public File temporaryFolder;
 
   @Test
   public void testNotebookUrlEncode()
@@ -95,7 +99,8 @@ public class TestNotebookService {
     String catalogUri = "/thredds/catalog/" + catalogName;
     String fileName = "file+name.json";
 
-    File tempFile = temporaryFolder.newFile(fileName);
+    File tempFile = new File(temporaryFolder, fileName);
+    tempFile.createNewFile();
     Files.copy(Paths.get(test_file), tempFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
     NotebookMetadata metadata = new NotebookMetadata(tempFile);
 

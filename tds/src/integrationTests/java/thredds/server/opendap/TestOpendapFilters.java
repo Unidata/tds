@@ -1,8 +1,12 @@
-/* Copyright */
+/*
+ * Copyright (c) 2015-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.opendap;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -31,7 +35,7 @@ public class TestOpendapFilters {
     try (HTTPSession session = HTTPFactory.newSession(esc)) {
       HTTPMethod method = HTTPFactory.Get(session);
       method.execute();
-      Assert.assertEquals(400, method.getStatusCode());
+      Assertions.assertEquals(400, method.getStatusCode());
     }
 
   }

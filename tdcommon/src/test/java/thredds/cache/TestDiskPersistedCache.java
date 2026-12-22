@@ -1,28 +1,28 @@
 /*
- * Copyright (c) 2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2025-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.cache;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import org.eclipse.store.storage.exceptions.StorageExceptionNotRunning;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import thredds.cache.DiskPersistedCache.Builder;
 
 public class TestDiskPersistedCache {
 
-  @Rule
-  public final TemporaryFolder cacheDir = TemporaryFolder.builder().assureDeletion().build();
+  @TempDir
+  public File cacheDir;
 
   private Path cacheDir() {
-    return cacheDir.getRoot().toPath();
+    return cacheDir.toPath();
   }
 
   @Test

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2021-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -7,8 +7,8 @@ package ucar.nc2.util.net;
 
 import org.apache.http.HttpResponse;
 import org.apache.http.conn.ConnectionPoolTimeoutException;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TdsUnitTestCommon;
@@ -65,7 +65,7 @@ public class TestMisc extends TdsUnitTestCommon {
         pass = false;
       System.err.printf("input=%s output=%s pass=%s\n", esinputs[i], result, pass);
     }
-    Assert.assertTrue("TestMisc.testEscapeStrings", pass);
+    Assertions.assertTrue(pass, "TestMisc.testEscapeStrings");
   }
 
   @Test
@@ -107,23 +107,23 @@ public class TestMisc extends TdsUnitTestCommon {
   @Test
   public void testGetProtocols() {
     String tag = "TestMisc.testGetProtocols";
-    Assert.assertTrue(tag, protocheck("http://server/thredds/dodsC/", "http:"));
-    Assert.assertTrue(tag,
-        protocheck("dods://" + TestOnLocalServer.server + "dodsC/grib/NCEP/NAM/CONUS_12km/best", "dods:"));
-    Assert.assertTrue(tag, protocheck("dap4://ucar.edu:8080/x/y/z", "dap4:"));
-    Assert.assertTrue(tag, protocheck("dap4:https://ucar.edu:8080/x/y/z", "dap4:https:"));
-    Assert.assertTrue(tag, protocheck("file:///x/y/z", "file:"));
-    Assert.assertTrue(tag, protocheck("file://c:/x/y/z", "file:"));
-    Assert.assertTrue(tag, protocheck("file:c:/x/y/z", "file:"));
-    Assert.assertTrue(tag, protocheck("file:/blah/blah/some_file_2014-04-13_16:00:00.nc.dds", "file:"));
-    Assert.assertTrue(tag, protocheck("/blah/blah/some_file_2014-04-13_16:00:00.nc.dds", ""));
-    Assert.assertTrue(tag, protocheck("c:/x/y/z", null));
-    Assert.assertTrue(tag, protocheck("x::a/y/z", null));
-    Assert.assertTrue(tag, protocheck("x::/y/z", null));
-    Assert.assertTrue(tag, protocheck("::/y/z", ""));
-    Assert.assertTrue(tag, protocheck("dap4:&/y/z", null));
-    Assert.assertTrue(tag, protocheck("file:x/z::a", "file:"));
-    Assert.assertTrue(tag, protocheck("x/z::a", null));
+    Assertions.assertTrue(protocheck("http://server/thredds/dodsC/", "http:"), tag);
+    Assertions.assertTrue(
+        protocheck("dods://" + TestOnLocalServer.server + "dodsC/grib/NCEP/NAM/CONUS_12km/best", "dods:"), tag);
+    Assertions.assertTrue(protocheck("dap4://ucar.edu:8080/x/y/z", "dap4:"), tag);
+    Assertions.assertTrue(protocheck("dap4:https://ucar.edu:8080/x/y/z", "dap4:https:"), tag);
+    Assertions.assertTrue(protocheck("file:///x/y/z", "file:"), tag);
+    Assertions.assertTrue(protocheck("file://c:/x/y/z", "file:"), tag);
+    Assertions.assertTrue(protocheck("file:c:/x/y/z", "file:"), tag);
+    Assertions.assertTrue(protocheck("file:/blah/blah/some_file_2014-04-13_16:00:00.nc.dds", "file:"), tag);
+    Assertions.assertTrue(protocheck("/blah/blah/some_file_2014-04-13_16:00:00.nc.dds", ""), tag);
+    Assertions.assertTrue(protocheck("c:/x/y/z", null), tag);
+    Assertions.assertTrue(protocheck("x::a/y/z", null), tag);
+    Assertions.assertTrue(protocheck("x::/y/z", null), tag);
+    Assertions.assertTrue(protocheck("::/y/z", ""), tag);
+    Assertions.assertTrue(protocheck("dap4:&/y/z", null), tag);
+    Assertions.assertTrue(protocheck("file:x/z::a", "file:"), tag);
+    Assertions.assertTrue(protocheck("x/z::a", null), tag);
   }
 
   @Test
@@ -134,9 +134,9 @@ public class TestMisc extends TdsUnitTestCommon {
         m.setRange(0, 9);
         int statusCode = m.execute();
         System.err.printf("status = %d%n", statusCode);
-        Assert.assertTrue("Unexpected return code: " + statusCode, statusCode == 206);
+        Assertions.assertTrue(statusCode == 206, "Unexpected return code: " + statusCode);
         byte[] result = m.getResponseAsBytes();
-        Assert.assertTrue("Wrong size result", result.length == 10);
+        Assertions.assertTrue(result.length == 10, "Wrong size result");
       }
     } catch (Exception e) {
     }
@@ -156,7 +156,7 @@ public class TestMisc extends TdsUnitTestCommon {
       for (int i = 0; i < 500; i++) {
         HTTPMethod m = HTTPFactory.Head(s);
         int statusCode = m.execute();
-        Assert.assertTrue("Unexpected return code: " + statusCode, statusCode == 200);
+        Assertions.assertTrue(statusCode == 200, "Unexpected return code: " + statusCode);
         m.close();
       }
     }
@@ -183,7 +183,7 @@ public class TestMisc extends TdsUnitTestCommon {
         } else
           throw e;
       }
-      Assert.assertFalse("Null response", res == null);
+      Assertions.assertFalse(res == null, "Null response");
       m.close();
     }
   }

@@ -1,9 +1,13 @@
+/*
+ * Copyright (c) 2010-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.tds;
 
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.Catalog;
@@ -33,8 +37,8 @@ import java.text.ParseException;
  * @author caron
  * @since Sep 24, 2010
  */
-@Category(NeedsCdmUnitTest.class)
-@Ignore("FeatureCollection is empty because cdmUnitTest/tds/hioos is empty.")
+@NeedsCdmUnitTest
+@Disabled("FeatureCollection is empty because cdmUnitTest/tds/hioos is empty.")
 public class TestWaveModel {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -56,18 +60,18 @@ public class TestWaveModel {
       FeatureDatasetCoverage gds = (FeatureDatasetCoverage) dataResult.featureDataset;
       String gridName = "salt";
       VariableSimpleIF vs = gds.getDataVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
-      Assert.assertEquals(1, gds.getCoverageCollections().size());
+      Assertions.assertEquals(1, gds.getCoverageCollections().size());
       CoverageCollection cc = gds.getCoverageCollections().get(0);
       Coverage grid = cc.findCoverage(gridName);
-      Assert.assertNotNull(gridName, grid);
+      Assertions.assertNotNull(grid, gridName);
 
       CoverageCoordSys gcs = grid.getCoordSys();
-      Assert.assertNotNull(gcs);
+      Assertions.assertNotNull(gcs);
 
       int[] expectShape = new int[] {65, 30, 194, 294};
-      Assert.assertArrayEquals(expectShape, grid.getShape());
+      Assertions.assertArrayEquals(expectShape, grid.getShape());
 
       Attribute att = grid.findAttributeIgnoreCase("_FillValue");
       assert att != null;
@@ -100,22 +104,22 @@ public class TestWaveModel {
       FeatureDatasetCoverage gds = (FeatureDatasetCoverage) dataResult.featureDataset;
       String gridName = "salt";
       VariableSimpleIF vs = gds.getDataVariable(gridName);
-      Assert.assertNotNull(gridName, vs);
+      Assertions.assertNotNull(vs, gridName);
 
-      Assert.assertEquals(1, gds.getCoverageCollections().size());
+      Assertions.assertEquals(1, gds.getCoverageCollections().size());
       CoverageCollection cc = gds.getCoverageCollections().get(0);
       Coverage grid = cc.findCoverage(gridName);
-      Assert.assertNotNull(gridName, grid);
+      Assertions.assertNotNull(grid, gridName);
 
       CoverageCoordSys gcs = grid.getCoordSys();
-      Assert.assertNotNull(gcs);
+      Assertions.assertNotNull(gcs);
 
       int[] expectShape = new int[] {2, 30, 194, 294};
-      Assert.assertArrayEquals(expectShape, grid.getShape());
+      Assertions.assertArrayEquals(expectShape, grid.getShape());
 
       CoverageCoordAxis time = gcs.getTimeAxis();
-      Assert.assertNotNull("time axis", time);
-      Assert.assertEquals(2, time.getNcoords());
+      Assertions.assertNotNull(time, "time axis");
+      Assertions.assertEquals(2, time.getNcoords());
 
       double[] expect = new double[] {21., 45.};
       Array data = time.getCoordsAsArray();
@@ -123,8 +127,8 @@ public class TestWaveModel {
         Assert2.assertNearlyEquals(expect[i], data.getDouble(i));
 
       CoverageCoordAxis runtime = gcs.getAxis(AxisType.RunTime);
-      Assert.assertNotNull("runtime axis", runtime);
-      Assert.assertEquals(2, runtime.getNcoords());
+      Assertions.assertNotNull(runtime, "runtime axis");
+      Assertions.assertEquals(2, runtime.getNcoords());
 
       expect = new double[] {0, 24};
       data = runtime.getCoordsAsArray();

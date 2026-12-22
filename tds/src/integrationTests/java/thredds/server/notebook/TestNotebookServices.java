@@ -1,11 +1,15 @@
+/*
+ * Copyright (c) 2023-2026 University Corporation for Atmospheric Research/Unidata
+ * See LICENSE for license information.
+ */
+
 package thredds.server.notebook;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import java.nio.charset.StandardCharsets;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 import thredds.test.util.TestOnLocalServer;
 import thredds.util.ContentType;
 import ucar.unidata.util.test.category.NeedsCdmUnitTest;
@@ -52,7 +56,7 @@ public class TestNotebookServices {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void shouldMatchFeatureCollectionDatasetByDatasetIdRegExp() {
     final String gribPath = "gribCollection/GFS_CONUS_80km/GFS_CONUS_80km_20120227_0000.grib1";
     final String gribCatalog = "?catalog=" + gribPath + "/catalog.xml";
@@ -62,7 +66,7 @@ public class TestNotebookServices {
   }
 
   @Test
-  @Category(NeedsCdmUnitTest.class)
+  @NeedsCdmUnitTest
   public void shouldMatchFeatureCollectionBestByDatasetIdRegExp() {
     final String gribPath = "gribCollection/GFS_CONUS_80km/";
     final String gribCatalog = "?catalog=" + gribPath + "catalog.xml";

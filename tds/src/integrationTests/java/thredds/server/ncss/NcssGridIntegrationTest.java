@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -7,9 +7,8 @@ package thredds.server.ncss;
 
 import java.util.Optional;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -36,10 +35,9 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.junit.Assume.assumeTrue;
 import static ucar.ma2.MAMath.nearlyEquals;
 
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class NcssGridIntegrationTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -89,7 +87,7 @@ public class NcssGridIntegrationTest {
     }
   }
 
-  @Ignore("TODO Fix S3 FeatureCollection index path")
+  @Disabled("TODO Fix S3 FeatureCollection index path")
   @Test
   public void checkS3GridWithNonTopLevelS3Key() throws IOException {
     String endpoint = TestOnLocalServer.withHttpPath(
@@ -99,7 +97,7 @@ public class NcssGridIntegrationTest {
     openBinaryNew(content, "Temperature_isobaric");
   }
 
-  @Ignore("TODO Fix S3 FeatureCollection index path")
+  @Disabled("TODO Fix S3 FeatureCollection index path")
   @Test
   public void checkS3GridWithTopLevelS3Key() throws IOException {
     String endpoint = TestOnLocalServer.withHttpPath(

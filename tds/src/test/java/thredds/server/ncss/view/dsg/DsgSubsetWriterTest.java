@@ -1,17 +1,14 @@
 /*
- * Copyright (c) 1998-2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.ncss.view.dsg;
 
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.server.ncss.controller.NcssDiskCache;
@@ -39,11 +36,10 @@ import java.util.List;
 /**
  * Created by cwardgar on 2014/05/27.
  */
-@RunWith(Parameterized.class)
 public class DsgSubsetWriterTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-  @Rule
-  public final TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
 
   private static final boolean isClibraryPresent;
   static {
@@ -106,7 +102,6 @@ public class DsgSubsetWriterTest {
     subsetParamsProfile2.setTime(CalendarDate.parseISOformat(null, "1970-01-21 01:00:00Z"));
   }
 
-  @Parameterized.Parameters(name = "{0}/{1}/{3}")
   public static List<Object[]> getTestParameters() {
     // Normally, we'd annotate setupClass() with @BeforeClass and let JUnit call it. Unfortunately, that won't
     // work as expected when @Parameters gets involved.
@@ -167,31 +162,21 @@ public class DsgSubsetWriterTest {
         {FeatureType.STATION_PROFILE, SupportedFormat.NETCDF4, subsetParamsProfile2, "outputSubset2.ncml"}});
   }
 
-  private final FeatureType wantedType;
-  private final String datasetResource;
-  private final SupportedFormat format;
-  private final SubsetParams subsetParams;
-  private final String expectedResultResource;
-
-  public DsgSubsetWriterTest(FeatureType wantedType, SupportedFormat format, SubsetParams subsetParams,
-      String expectedResultResource) {
-    this.wantedType = wantedType;
-    this.datasetResource = wantedType.name().toLowerCase() + "/input.ncml";
-    this.format = format;
-    this.subsetParams = subsetParams;
-    this.expectedResultResource =
-        wantedType.name().toLowerCase() + "/" + format.name().toLowerCase() + "/" + expectedResultResource;
-  }
-
-  @Test
-  public void testWrite() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}/{1}/{3}")
+  @MethodSource("getTestParameters")
+  public void testWrite(FeatureType wantedType, SupportedFormat format, SubsetParams subsetParams,
+      String expectedResultFileName) throws Exception {
     if ((format == SupportedFormat.NETCDF4/* || format == SupportedFormat.NETCDF4EXT */) && !isClibraryPresent) {
       return; // Skip NetCDF 4 test.
     }
 
+    String datasetResource = wantedType.name().toLowerCase() + "/input.ncml";
+    String expectedResultResource =
+        wantedType.name().toLowerCase() + "/" + format.name().toLowerCase() + "/" + expectedResultFileName;
+
     File datasetFile = new File(getClass().getResource(datasetResource).toURI());
     File expectedResultFile = new File(getClass().getResource(expectedResultResource).toURI());
-    File actualResultFile = tempFolder.newFile();
+    File actualResultFile = File.createTempFile("temp", null, tempFolder);
 
     try (FeatureDatasetPoint fdPoint = openPointDataset(wantedType, datasetFile);
         OutputStream outFileStream = new BufferedOutputStream(new FileOutputStream(actualResultFile))) {
@@ -203,13 +188,11 @@ public class DsgSubsetWriterTest {
     // outFileStream must be closed before we compare actualResultFile.
     // That happens at the end of the try block above.
     if (format == SupportedFormat.NETCDF3 || format == SupportedFormat.NETCDF4) {
-      Assert.assertTrue(
-          String.format("Files differed:\n\texpected: %s\n\tactual: %s", expectedResultFile, actualResultFile),
-          DsgSubsetTestUtils.compareNetCDF(expectedResultFile, actualResultFile));
+      Assertions.assertTrue(DsgSubsetTestUtils.compareNetCDF(expectedResultFile, actualResultFile),
+          String.format("Files differed:\n\texpected: %s\n\tactual: %s", expectedResultFile, actualResultFile));
     } else {
-      Assert.assertTrue(
-          String.format("Files differed:\n\texpected: %s\n\tactual: %s", expectedResultFile, actualResultFile),
-          DsgSubsetTestUtils.compareText(expectedResultFile, actualResultFile));
+      Assertions.assertTrue(DsgSubsetTestUtils.compareText(expectedResultFile, actualResultFile),
+          String.format("Files differed:\n\texpected: %s\n\tactual: %s", expectedResultFile, actualResultFile));
     }
   }
 

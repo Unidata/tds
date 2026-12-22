@@ -1,18 +1,19 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.controller.grid;
+package thredds.server.ncss.controller.grid;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -20,8 +21,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner.Parameters;
 import thredds.mock.params.GridPathParams;
 import thredds.mock.web.MockTdsContextLoader;
 import thredds.server.ncss.format.SupportedFormat;
@@ -38,17 +37,16 @@ import java.lang.invoke.MethodHandles;
 import java.util.Arrays;
 import java.util.Collection;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * @author mhermida
  */
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TemporalSpaceSubsettingTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -56,13 +54,7 @@ public class TemporalSpaceSubsettingTest {
   private WebApplicationContext wac;
 
   private MockMvc mockMvc;
-  private MockHttpServletRequestBuilder requestBuilder;
 
-  private SupportedFormat format;
-  private String pathInfo;
-  private int lengthTimeDim; // Expected time dimension length
-
-  @Parameters
   public static Collection<Object[]> getTestParameters() {
 
 
@@ -103,26 +95,25 @@ public class TemporalSpaceSubsettingTest {
     });
   }
 
-  public TemporalSpaceSubsettingTest(SupportedFormat format, int expectedLengthTimeDim, String pathInfoForTest,
-      String temporal, String time, String time_window, String time_start, String time_end, String time_duration) {
-    this.format = format;
-    lengthTimeDim = expectedLengthTimeDim;
-    pathInfo = pathInfoForTest;
-    String servletPath = pathInfo;
-
-    requestBuilder = MockMvcRequestBuilders.get(servletPath).servletPath(servletPath)
-        .param("accept", format.getAliases().get(0)).param("temporal", temporal).param("time", time)
-        .param("time_window", time_window).param("time_duration", time_duration).param("time_start", time_start)
-        .param("time_end", time_end).param("var", "Temperature");
-  }
-
-  @Before
+  @BeforeEach
   public void setUp() throws IOException {
     mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
 
-  @Test
-  public void shouldGetTimeRange() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {2}")
+  @MethodSource("getTestParameters")
+  public void shouldGetTimeRange(SupportedFormat format, int expectedLengthTimeDim, String pathInfoForTest,
+      String temporal, String time, String time_window, String time_start, String time_end, String time_duration)
+      throws Exception {
+    int lengthTimeDim = expectedLengthTimeDim; // Expected time dimension length
+    String pathInfo = pathInfoForTest;
+    String servletPath = pathInfo;
+
+    MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get(servletPath).servletPath(servletPath)
+        .param("accept", format.getAliases().get(0)).param("temporal", temporal).param("time", time)
+        .param("time_window", time_window).param("time_duration", time_duration).param("time_start", time_start)
+        .param("time_end", time_end).param("var", "Temperature");
+
     TestUtils.skipTestIfNetCDF4NotPresent(format);
 
     MvcResult mvc = this.mockMvc.perform(requestBuilder).andReturn();
@@ -143,9 +134,9 @@ public class TemporalSpaceSubsettingTest {
     NetcdfDataset ds;
     nf = NetcdfFiles.openInMemory("test_data.ncs", mvc.getResponse().getContentAsByteArray());
     ds = NetcdfDatasets.enhance(nf, NetcdfDataset.getDefaultEnhanceMode(), null);
-    Dimension time = ds.findDimension("time");
+    Dimension timeDim = ds.findDimension("time");
 
-    assertEquals(lengthTimeDim, time.getLength());
+    assertEquals(lengthTimeDim, timeDim.getLength());
 
   }
 }

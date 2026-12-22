@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2025-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -9,10 +9,9 @@ import static com.google.common.truth.Truth.assertThat;
 
 import java.io.File;
 import java.io.IOException;
-import org.junit.After;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import thredds.filesystem.MFileOS;
 import thredds.inventory.MFile;
 import ucar.nc2.dt.grid.GridDataset;
@@ -23,10 +22,10 @@ public class TestGridInventoryDiskPersistedCache {
 
   private static final String GRID_FILE = "src/test/content/thredds/public/testdata/testData.nc";
 
-  @Rule
-  public final TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
 
-  @After
+  @AfterEach
   public void tearDown() {
     GridInventoryDiskPersistedCache.resetCache();
   }
@@ -34,8 +33,8 @@ public class TestGridInventoryDiskPersistedCache {
   @Test
   public void shouldInitializeDefaultCache() throws IOException {
     assertThat(GridInventoryDiskPersistedCache.name()).isEqualTo("uninitialized");
-    GridInventoryDiskPersistedCache.init(tempFolder.getRoot().toPath());
-    final File[] files = tempFolder.getRoot().listFiles();
+    GridInventoryDiskPersistedCache.init(tempFolder.toPath());
+    final File[] files = tempFolder.listFiles();
     assertThat(files).isNotNull();
     assertThat(files.length).isEqualTo(2);
     assertThat(GridInventoryDiskPersistedCache.name()).isEqualTo("GridInventoryCache");
@@ -43,7 +42,7 @@ public class TestGridInventoryDiskPersistedCache {
 
   @Test
   public void shouldRetrieveFromCacheSmall() throws IOException {
-    GridInventoryDiskPersistedCache.init(tempFolder.getRoot().toPath());
+    GridInventoryDiskPersistedCache.init(tempFolder.toPath());
     final GridInventoryDiskPersistedCache cache = new GridInventoryDiskPersistedCache();
     final MFile mFile = new MFileOS(GRID_FILE);
     final CalendarDate date = CalendarDate.of(0);

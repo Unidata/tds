@@ -1,13 +1,12 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.fileserver;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.test.util.TestOnLocalServer;
@@ -28,26 +27,20 @@ import java.util.Collection;
  * @author caron
  * @since 6/19/2014
  */
-@RunWith(Parameterized.class)
 public class TestHttpOpen {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Parameterized.Parameters(name = "{0}")
   public static Collection testUrls() {
     Object[][] data = new Object[][] {{"fileServer/scanLocal/2004050412_eta_211.nc"}, {"fileServer/scanLocal/1day.nc"},
         {"fileServer/scanLocal/testWrite.nc"}, {"fileServer/scanLocal/fultrak.hd5"},};
     return Arrays.asList(data);
   }
 
-  private final String url;
-
-  public TestHttpOpen(String path) {
-    this.url = TestOnLocalServer.withHttpPath(path);
-  }
-
   // HTTP = 4300 HTTP2 = 5500 msec 20-25% slower
-  @Test
-  public void testOpenDataset() throws IOException {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("testUrls")
+  public void testOpenDataset(String path) throws IOException {
+    final String url = TestOnLocalServer.withHttpPath(path);
     long start = System.currentTimeMillis();
 
     try (NetcdfDataset ncd = ucar.nc2.dataset.NetcdfDatasets.openDataset(url)) {
@@ -57,8 +50,10 @@ public class TestHttpOpen {
     }
   }
 
-  @Test
-  public void testOpenGrid() throws IOException {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("testUrls")
+  public void testOpenGrid(String path) throws IOException {
+    final String url = TestOnLocalServer.withHttpPath(path);
     long start = System.currentTimeMillis();
 
     try (GridDataset ncd = ucar.nc2.dt.grid.GridDataset.open(url)) {
@@ -68,8 +63,10 @@ public class TestHttpOpen {
     }
   }
 
-  @Test
-  public void testReadData() throws IOException {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("testUrls")
+  public void testReadData(String path) throws IOException {
+    final String url = TestOnLocalServer.withHttpPath(path);
     long start = System.currentTimeMillis();
     long totalBytes = 0;
 

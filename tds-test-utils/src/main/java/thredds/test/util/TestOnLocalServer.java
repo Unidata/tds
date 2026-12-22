@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2021-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.Credentials;
 import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.util.ContentType;
@@ -129,16 +129,15 @@ public class TestOnLocalServer {
       int statusCode = method.execute();
 
       if (expectCodes == null) {
-        Assert.assertEquals(200, statusCode);
+        Assertions.assertEquals(200, statusCode);
       } else if (expectCodes.length == 1) {
-        Assert.assertEquals(expectCodes[0], statusCode);
+        Assertions.assertEquals(expectCodes[0], statusCode);
       } else {
         boolean ok = false;
         for (int expectCode : expectCodes)
           if (expectCode == statusCode)
             ok = true;
-        Assert.assertTrue(String.format("Expected one of %s, but got %s.", Arrays.toString(expectCodes), statusCode),
-            ok);
+        Assertions.assertTrue(ok, String.format("Expected one of %s, but got %s.", Arrays.toString(expectCodes), statusCode));
       }
 
       if (statusCode != 200 && statusCode != 206) {
@@ -148,7 +147,7 @@ public class TestOnLocalServer {
 
       if (expectContentType != null) {
         Optional<String> header = method.getResponseHeaderValue(ContentType.HEADER);
-        Assert.assertEquals(expectContentType.toLowerCase(), header.get().toLowerCase());
+        Assertions.assertEquals(expectContentType.toLowerCase(), header.get().toLowerCase());
       }
 
       return method.getResponseAsBytes();
@@ -168,15 +167,15 @@ public class TestOnLocalServer {
       int statusCode = method.execute();
       if (statusCode != 200) {
         logger.warn("statusCode = {} '{}'", statusCode, method.getResponseAsString());
-        Assert.assertEquals(expectCode, statusCode);
+        Assertions.assertEquals(expectCode, statusCode);
         return;
       }
 
-      Assert.assertEquals(expectCode, statusCode);
+      Assertions.assertEquals(expectCode, statusCode);
 
       if (expectContentType != null) {
         Optional<String> header = method.getResponseHeaderValue(ContentType.HEADER);
-        Assert.assertEquals(expectContentType.getContentHeader(), header.get());
+        Assertions.assertEquals(expectContentType.getContentHeader(), header.get());
       }
 
       InputStream content = method.getResponseAsStream(); // closing method may close stream ??

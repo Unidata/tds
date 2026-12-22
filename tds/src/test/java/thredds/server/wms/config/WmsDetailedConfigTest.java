@@ -1,13 +1,13 @@
 /*
- * Copyright (c) 2021 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 2021-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
 package thredds.server.wms.config;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import thredds.server.wms.ThreddsWmsCatalogue;
 import ucar.nc2.dataset.NetcdfDataset;
 import ucar.nc2.dataset.NetcdfDatasets;
@@ -50,7 +50,7 @@ public class WmsDetailedConfigTest {
   private static WmsDetailedConfig wmsConfig;
   private static NetcdfDataset ncd;
 
-  @BeforeClass
+  @BeforeAll
   public static void setup() throws IOException {
     wmsConfig = WmsDetailedConfig.fromLocation(configFileLocation);
     ncd = NetcdfDatasets.openDataset(testFile);
@@ -163,7 +163,7 @@ public class WmsDetailedConfigTest {
     assertThat(settings.getDefaultOpacity()).isWithin(0.01f).of(95.0f);
   }
 
-  @AfterClass
+  @AfterAll
   public static void teardown() throws IOException {
     ncd.close();
   }

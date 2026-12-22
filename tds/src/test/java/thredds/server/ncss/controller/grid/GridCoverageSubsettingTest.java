@@ -1,24 +1,24 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.controller.grid;
+package thredds.server.ncss.controller.grid;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.junit.Assert.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import org.apache.http.HttpStatus;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.rules.TemporaryFolder;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -26,8 +26,6 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner.Parameters;
 import thredds.mock.web.MockTdsContextLoader;
 import ucar.ma2.Array;
 import ucar.nc2.NetcdfFile;
@@ -37,29 +35,29 @@ import ucar.nc2.util.IO;
 import ucar.unidata.geoloc.ProjectionRect;
 import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.Arrays;
 import java.util.Collection;
 
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebAppConfiguration
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class GridCoverageSubsettingTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Rule
-  public TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
 
   @Autowired
   private WebApplicationContext wac;
 
   private MockMvc mockMvc;
 
-  @Parameters
   public static Collection<Object[]> getTestParameters() {
 
     return Arrays.asList(new Object[][] {
@@ -99,34 +97,15 @@ public class GridCoverageSubsettingTest {
     }
   }
 
-  @Before
+  @BeforeEach
   public void setUp() throws IOException {
     mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
 
-  private final String pathInfo;
-  private final Expected expect;
-  private final String vars;
-  private final double north;
-  private final double south;
-  private final double east;
-  private final double west;
-  private final boolean isLatLon;
-
-  public GridCoverageSubsettingTest(String pathInfo, String vars, boolean isLatLon, double south, double north,
-      double west, double east, Expected expect) {
-    this.pathInfo = pathInfo;
-    this.vars = vars;
-    this.north = north;
-    this.south = south;
-    this.east = east;
-    this.west = west;
-    this.expect = expect;
-    this.isLatLon = isLatLon;
-  }
-
-  @Test
-  public void shouldSubsetGrid() throws Exception {
+  @ParameterizedTest(name = "{displayName} [{index}] {0} {1} [{3}, {4}, {5}, {6}]")
+  @MethodSource("getTestParameters")
+  public void shouldSubsetGrid(String pathInfo, String vars, boolean isLatLon, double south, double north, double west,
+      double east, Expected expect) throws Exception {
     RequestBuilder requestBuilder;
     if (isLatLon) {
       requestBuilder = MockMvcRequestBuilders.get(pathInfo).servletPath(pathInfo).param("var", vars)
@@ -142,7 +121,7 @@ public class GridCoverageSubsettingTest {
     assertThat(mvc.getResponse().getStatus()).isEqualTo(HttpStatus.SC_OK);
 
     // Save the result
-    String fileOut = tempFolder.newFile().getAbsolutePath();
+    String fileOut = File.createTempFile("temp", null, tempFolder).getAbsolutePath();
     try (FileOutputStream fout = new FileOutputStream(fileOut)) {
       ByteArrayInputStream bis = new ByteArrayInputStream(mvc.getResponse().getContentAsByteArray());
       IO.copy(bis, fout);

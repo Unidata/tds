@@ -1,42 +1,34 @@
 /*
- * Copyright (c) 1998-2025 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 
-package thredds.migrateToJunit5.server.ncss.dataservice;
+package thredds.server.ncss.dataservice;
 
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import thredds.mock.params.GridPathParams;
 import thredds.mock.web.MockTdsContextLoader;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner;
-import thredds.migrateToJunit5.junit4.junit4.SpringJUnit4ParameterizedClassRunner.Parameters;
 import thredds.server.ncss.dataservice.DatasetHandlerAdapter;
 import ucar.nc2.dt.GridDataset;
 import ucar.unidata.util.test.category.NeedsCdmUnitTest;
 
-@RunWith(SpringJUnit4ParameterizedClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(locations = {"/WEB-INF/applicationContext.xml", "/WEB-INF/spring-servlet.xml"},
     loader = MockTdsContextLoader.class)
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class DatasetHandlerAdapterTest {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  private String pathInfo;
-
-  public DatasetHandlerAdapterTest(String pathInfo) {
-    this.pathInfo = pathInfo;
-  }
-
-  @Parameters
   public static List<String[]> getTestParameters() {
 
     return GridPathParams.getPathInfoAsListOfArrays();
@@ -44,8 +36,9 @@ public class DatasetHandlerAdapterTest {
   }
 
 
-  @Test
-  public void shouldGetGridDataset() throws IOException {
+  @ParameterizedTest(name = "{displayName} [{index}] {0}")
+  @MethodSource("getTestParameters")
+  public void shouldGetGridDataset(String pathInfo) throws IOException {
 
     GridDataset gds = DatasetHandlerAdapter.openGridDataset(pathInfo);
 

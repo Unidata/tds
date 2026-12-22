@@ -1,13 +1,12 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.util.filesource;
 
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
@@ -15,9 +14,10 @@ import ucar.unidata.util.test.TestFileDirUtils;
 import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.nio.file.Files;
 import java.util.Collections;
 import java.util.List;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * _more_
@@ -28,14 +28,14 @@ import static org.junit.Assert.*;
 public class TestBasicWithExclusionsDescendantFileSource {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  @Rule
-  public TemporaryFolder tempFolder = new TemporaryFolder();
+  @TempDir
+  public File tempFolder;
   private File tmpDir;
 
-  @Before
+  @BeforeEach
   public void setUp() throws IOException {
     // Create a data directory and some data files.
-    tmpDir = tempFolder.newFolder();
+    tmpDir = Files.createTempDirectory(tempFolder.toPath(), "temp").toFile();
 
     File dir1 = TestFileDirUtils.addDirectory(tmpDir, "dir1");
     TestFileDirUtils.addFile(dir1, "file1_1");
@@ -93,8 +93,8 @@ public class TestBasicWithExclusionsDescendantFileSource {
       fail("Could not create temporary file.");
     }
 
-    assertTrue("The temporary non-directory file does not exist.", notDirFile.exists());
-    assertFalse("The temporary non-directory file is a directory.", notDirFile.isDirectory());
+    assertTrue(notDirFile.exists(), "The temporary non-directory file does not exist.");
+    assertFalse(notDirFile.isDirectory(), "The temporary non-directory file is a directory.");
     try {
       new BasicWithExclusionsDescendantFileSource(notDirFile, exclusions);
     } catch (IllegalArgumentException e) {
@@ -155,15 +155,15 @@ public class TestBasicWithExclusionsDescendantFileSource {
   public void testNormalizedPath() {
     List<String> exclusions = Collections.singletonList("dir2");
     DescendantFileSource bfl = new BasicWithExclusionsDescendantFileSource(tmpDir, exclusions);
-    assertEquals("Root directory path not clean.", StringUtils.cleanPath(bfl.getRootDirectoryPath()),
-        bfl.getRootDirectoryPath());
+    assertEquals(StringUtils.cleanPath(bfl.getRootDirectoryPath()), bfl.getRootDirectoryPath(),
+        "Root directory path not clean.");
 
 
     File tmp2 = new File(tmpDir, "./dir1/./dir1_2/../dir1_2/../../dir1");
     exclusions = Collections.singletonList("dir1_2");
     bfl = new BasicWithExclusionsDescendantFileSource(tmp2, exclusions);
-    assertEquals("Root directory path not clean.", StringUtils.cleanPath(bfl.getRootDirectoryPath()),
-        bfl.getRootDirectoryPath());
+    assertEquals(StringUtils.cleanPath(bfl.getRootDirectoryPath()), bfl.getRootDirectoryPath(),
+        "Root directory path not clean.");
   }
 
   @Test
@@ -172,7 +172,7 @@ public class TestBasicWithExclusionsDescendantFileSource {
     DescendantFileSource bfl = new BasicWithExclusionsDescendantFileSource(tmpDir, exclusions);
 
     // Test getFile()
-    assertNull("Did not get null from getFile(null).", bfl.getFile(null));
+    assertNull(bfl.getFile(null), "Did not get null from getFile(null).");
     assertNull(bfl.getFile("../tmp/dir1"));
     assertNull(bfl.getFile(tmpDir.getAbsolutePath()));
     assertNotNull(bfl.getFile("dir1"));

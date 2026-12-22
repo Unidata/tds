@@ -1,13 +1,12 @@
 /*
- * Copyright (c) 1998-2018 University Corporation for Atmospheric Research/Unidata
+ * Copyright (c) 1998-2026 University Corporation for Atmospheric Research/Unidata
  * See LICENSE for license information.
  */
 package thredds.server.catalog;
 
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thredds.client.catalog.*;
@@ -30,12 +29,12 @@ import static com.google.common.truth.Truth.assertThat;
  * @author caron
  * @since 1/15/2015
  */
-@Category(NeedsCdmUnitTest.class)
+@NeedsCdmUnitTest
 public class TestConfigCatalogBuilder {
   private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private static final String CONTEXT = "thredds";
 
-  @Before
+  @BeforeEach
   public void setup() {
     AliasTranslator.addAlias("${cdmUnitTest}", TestDir.cdmUnitTestDir);
   }
@@ -59,7 +58,7 @@ public class TestConfigCatalogBuilder {
         System.out.printf(" parse Messages = %s%n", builder.getErrorMessage());
     }
 
-    Assert.assertTrue(cat instanceof ConfigCatalog);
+    Assertions.assertTrue(cat instanceof ConfigCatalog);
     return (ConfigCatalog) cat;
   }
 
@@ -81,7 +80,7 @@ public class TestConfigCatalogBuilder {
         System.out.printf(" parse Messages = %s%n", builder.getErrorMessage());
     }
 
-    Assert.assertTrue(cat instanceof ConfigCatalog);
+    Assertions.assertTrue(cat instanceof ConfigCatalog);
     return (ConfigCatalog) cat;
   }
 
@@ -124,7 +123,7 @@ public class TestConfigCatalogBuilder {
     List<DatasetRootConfig> roots = cat.getDatasetRoots();
     for (DatasetRootConfig root : roots)
       System.out.printf("DatasetRoot %s -> %s%n", root.path, root.location);
-    Assert.assertTrue("Incorrect # of catalog roots: expect 5 found " + roots.size(), roots.size() == 5);
+    Assertions.assertTrue(roots.size() == 5, "Incorrect # of catalog roots: expect 5 found " + roots.size());
 
     Dataset ds = cat.findDatasetByID("Hyrax2TDS");
     assert ds != null;
@@ -160,13 +159,14 @@ public class TestConfigCatalogBuilder {
 
   public static void compareCatalogToCatalogDocFile(ConfigCatalog expandedCatalog, File expectedCatalogDocFile)
       throws IOException {
-    Assert.assertNotNull(expandedCatalog);
-    Assert.assertNotNull(expectedCatalogDocFile);
-    Assert.assertTrue("File doesn't exist [" + expectedCatalogDocFile.getPath() + "].",
-        expectedCatalogDocFile.exists());
-    Assert.assertTrue("File is a directory [" + expectedCatalogDocFile.getPath() + "].",
-        expectedCatalogDocFile.isFile());
-    Assert.assertTrue("Can't read file [" + expectedCatalogDocFile.getPath() + "].", expectedCatalogDocFile.canRead());
+    Assertions.assertNotNull(expandedCatalog);
+    Assertions.assertNotNull(expectedCatalogDocFile);
+    Assertions.assertTrue(expectedCatalogDocFile.exists(),
+        "File doesn't exist [" + expectedCatalogDocFile.getPath() + "].");
+    Assertions.assertTrue(expectedCatalogDocFile.isFile(),
+        "File is a directory [" + expectedCatalogDocFile.getPath() + "].");
+    Assertions.assertTrue(expectedCatalogDocFile.canRead(),
+        "Can't read file [" + expectedCatalogDocFile.getPath() + "].");
 
     // Read in expected result catalog.
     ConfigCatalog expectedCatalog = open("file:" + expectedCatalogDocFile.getPath());
@@ -192,7 +192,7 @@ public class TestConfigCatalogBuilder {
       System.out.println(catalogAsString);
       System.out.println("--------------------\n");
     }
-    Assert.assertEquals(expectedCatalogAsString, catalogAsString);
+    Assertions.assertEquals(expectedCatalogAsString, catalogAsString);
     System.out.println("Expected catalog as String equals resulting catalog as String");
 
     // Compare the two catalogs.
