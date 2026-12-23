@@ -37,7 +37,7 @@ sensorweb-waterml = "2.7.0"
 slf4j = "2.0.20"
 spring-framework = "7.0.9"
 spring-security = "7.0.6"
-thymeleaf = "3.1.5.RELEASE"
+thymeleaf = "3.1.8.RELEASE"
 
 # testing only
 commons-io = "2.22.0"
