@@ -93,7 +93,7 @@ tasks {
           )
           doFirst {
             logger.warn(
-              "Skipping all NotPullRequest tests: detected that we're running in the GitHub Actions environment."
+              "Skipping all NotPullRequest tests: detected that we're running in the GitHub Actions environment.",
             )
           }
         }
@@ -112,7 +112,7 @@ tasks.test {
   javaLauncher.set(
     project.javaToolchains.launcherFor {
       languageVersion = JavaLanguageVersion.of(minimumTestVersion.toString().toInt())
-    }
+    },
   )
   // report only generated after test running with minimumTestVersion JDK
   finalizedBy(tasks.jacocoTestReport)
@@ -139,7 +139,7 @@ testLtsVersions
       javaLauncher.set(
         project.javaToolchains.launcherFor {
           languageVersion = JavaLanguageVersion.of(it.toString().toInt())
-        }
+        },
       )
     }
   }

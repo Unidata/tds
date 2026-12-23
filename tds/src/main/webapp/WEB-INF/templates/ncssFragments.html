@@ -13,7 +13,7 @@
 
     <div class="unidata">
         <div class="appTitle">
-            <img src="https://www.unidata.ucar.edu/img/v3/logos/uniTitle.png">
+            <img src="https://assets.unidata.ucar.edu/img/v3/logos/uniTitle.png">
             <div>
                 <span class="bold">THREDDS Data Server</span>
                 <span class="service">NetCDF Subset Service</span>
@@ -108,7 +108,8 @@
 </div>
 
 <div class="resetButtonContainer" th:fragment="resetButtonContainer(inputsMap)">
-    <button type="button" class="resetButton" th:attr="onclick=|setInputValues(${inputsMap})|">
+    <button type="button" class="resetButton" th:data-inputs-map="${inputsMap}"
+            onclick="setInputValues(window[this.dataset.inputsMap])">
         Reset to full extension
     </button>
 </div>

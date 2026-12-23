@@ -15,8 +15,8 @@ description = "The NSF Unidata THREDDS Data Server (TDS)."
 // and run ./gradlew wrapper twice
 tasks.wrapper {
   distributionType = Wrapper.DistributionType.BIN
-  gradleVersion = "9.6.1"
-  distributionSha256Sum = "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14"
+  gradleVersion = "9.9.4"
+  distributionSha256Sum = "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
 }
 
 spotless {
