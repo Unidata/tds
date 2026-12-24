@@ -18,10 +18,3 @@ dependencies {
 }
 
 application { mainClass = "ucar.nc2.ui.ToolsUI" }
-
-tasks.register("runTdsMonitor", JavaExec::class) {
-  group = "application"
-  dependsOn("classes")
-  mainClass = "thredds.ui.monitor.TdsMonitor"
-  classpath = sourceSets.main.get().runtimeClasspath
-}

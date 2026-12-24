@@ -8,8 +8,8 @@ To run toolsUI from the TDS project, execute the following gradle command from t
 ./gradlew :tds-ui:run
 ~~~
 
-Additionally, there is a task to run the TdsMonitor tool, which can be executed with:
+TdsMonitor is no longer part of ToolsUI. It now lives in the [`tds-monitor`](../tds-monitor/README.md) subproject and can be run with:
 
 ~~~shell
-./gradlew :tds-ui:runTdsMonitor
+./gradlew :tds-monitor:run
 ~~~
