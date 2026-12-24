@@ -1,6 +1,6 @@
 ---
 title: Modifying Tomcat Access Logs
-last_updated: 2020-10-23
+last_updated: 2026-12-24
 sidebar: admin_sidebar
 toc: true
 permalink: tomcat_access_log.html
@@ -53,7 +53,7 @@ Modify the `prefix`, `suffix`, and `pattern` attributes of the `AccessLogValve` 
        Note: The pattern used is equivalent to using pattern="common" -->
        <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
        prefix="localhost_access_log." suffix=".txt"
-       pattern="%h %l %u %t "%r" %s %b" />
+       pattern="%h %l %u %t &quot;%r&quot; %s %b" />
 
    </Host>
    ~~~
@@ -102,7 +102,7 @@ Modify the `prefix`, `suffix`, and `pattern` attributes of the `AccessLogValve` 
 
 ### Access Log Format
 
-The access log entry format we are using is almost identical to the standard combined logging format with an addition: the `%D` which is used for documenting the `Time taken to process the request, in milliseconds` will appear at the end of each log entry:
+The access log entry format we are using is almost identical to the standard combined logging format with an addition: the `%D` which is used for documenting the `Time taken to process the request, in microseconds` will appear at the end of each log entry:
 
 ~~~xml
 pattern="%h %l %u %t &quot;%r&quot; %s %b &quot;%{Referer}i&quot; &quot;%{User-Agent}i&quot; %D"
@@ -122,12 +122,12 @@ The above pattern makes use of the following codes:
  * `%r` - First line of the request (method and request URI)
  * `%s` - HTTP status code of the response
  * `%b` - Bytes sent, excluding HTTP headers, or '-' if zero
- * `%D` - Time taken to process the request, in millis
+ * `%D` - Time taken to process the request, in microseconds
 
 The above pattern translates into:
 
 ~~~bash
-127.0.0.1 - admin [25/Oct/2018:07:12:49 -0600] "GET /manager/html HTTP/1.1" 200 19930 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.112 Safari/537.36" 16
+127.0.0.1 - admin [25/Oct/2018:07:12:49 -0600] "GET /manager/html HTTP/1.1" 200 19930 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.112 Safari/537.36" 16123
 ~~~
 
 Another way of looking at it:
@@ -146,4 +146,4 @@ Another way of looking at it:
 | `%b` | Bytes transferred        | 17578 |
 | `%{Referer}` | Referer          | - |
 | `%{User-Agent}`| User Agent | Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.112 Safari/537.36" |
-| `%D` | Response time (in milliseconds) | 16 |
+| `%D` | Response time (in microseconds) | 16123 |
