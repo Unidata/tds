@@ -11,6 +11,7 @@ import java.util.Date;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.Map;
 
 /**
  * Read TDS access logs
@@ -19,6 +20,39 @@ import java.text.SimpleDateFormat;
  * @since Apr 10, 2008
  */
 public class AccessLogParser implements LogReader.LogParser {
+
+  /**
+   * One Tomcat access log entry. The last field of the recommended {@code AccessLogValve} pattern is {@code %D}, which
+   * Tomcat 10.0 and later log in microseconds.
+   */
+  public static class AccessLog extends LogReader.Log {
+    long microsecs;
+
+    /** Time taken to process the request, in microseconds, or -1 if the log has no time field. */
+    public long getMicrosecs() {
+      return microsecs;
+    }
+
+    @Override
+    long took() {
+      return microsecs;
+    }
+
+    @Override
+    String tookUnit() {
+      return MICROSECS;
+    }
+  }
+
+  /** The unit shown for access-log times: the micro sign followed by "secs". */
+  public static final String MICROSECS = LogReader.MICRO + "secs";
+
+  /** Shows the {@code microsecs} property as "µsecs" in bean tables. Found by the {@link java.beans.Introspector}. */
+  public static class AccessLogBeanInfo extends DisplayNameBeanInfo {
+    public AccessLogBeanInfo() {
+      super(AccessLog.class, Map.of("microsecs", MICROSECS));
+    }
+  }
 
   ///////////////////////////////////////////////////////
   // log reading
@@ -60,12 +94,12 @@ public class AccessLogParser implements LogReader.LogParser {
     }
   }
 
-  LogReader.Log parseLog(String line) throws IOException {
+  AccessLog parseLog(String line) throws IOException {
     try {
       // the enhanced log
       Matcher m = regPattern.matcher(line);
       if (m.matches()) {
-        LogReader.Log log = new LogReader.Log();
+        AccessLog log = new AccessLog();
         log.ip = m.group(1);
         log.date = convertDate(m.group(3));
         String request = m.group(4);
@@ -73,7 +107,7 @@ public class AccessLogParser implements LogReader.LogParser {
         log.sizeBytes = parseLong(m.group(6));
         log.referrer = m.group(7);
         log.client = m.group(8);
-        log.msecs = parseLong(m.group(9));
+        log.microsecs = parseLong(m.group(9));
 
         String[] reqss = request.split(" ");
         if (reqss.length == 3) {
@@ -91,7 +125,7 @@ public class AccessLogParser implements LogReader.LogParser {
         // the non-enhanced log
         m = regPattern2.matcher(line);
         if (m.matches()) {
-          LogReader.Log log = new LogReader.Log();
+          AccessLog log = new AccessLog();
           log.ip = m.group(1);
           log.date = convertDate(m.group(3));
           String request = m.group(4);
@@ -100,7 +134,7 @@ public class AccessLogParser implements LogReader.LogParser {
 
           log.referrer = "-";
           log.client = "-";
-          log.msecs = -1;
+          log.microsecs = -1;
 
           String[] reqss = request.split(" ");
           if (reqss.length == 3) {

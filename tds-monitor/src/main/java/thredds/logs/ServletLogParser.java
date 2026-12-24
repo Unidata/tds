@@ -22,12 +22,30 @@ import java.io.IOException;
  */
 public class ServletLogParser implements LogReader.LogParser {
   public static class ServletLog extends LogReader.Log {
+    long msecs;
     long reqTime;
     long reqSeq;
     String level, where;
     public StringBuilder extra;
     boolean isDone, isStart;
     int nthreads;
+
+    /**
+     * Time taken to process the request, in milliseconds, as the TDS logs it. Only set on a "Request Completed" entry.
+     */
+    public long getMsecs() {
+      return msecs;
+    }
+
+    @Override
+    long took() {
+      return msecs;
+    }
+
+    @Override
+    String tookUnit() {
+      return "msecs";
+    }
 
     public long getReqTime() {
       return reqTime;

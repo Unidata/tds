@@ -1,5 +1,5 @@
-192.0.2.10 - - [17/Nov/2026:12:22:10 -0700] "GET /thredds/catalog/catalog.html HTTP/1.1" 200 3519 "-" "Mozilla/5.0 (X11; Linux x86_64)" 273
-192.0.2.10 - - [17/Nov/2026:12:22:10 -0700] "GET /thredds/ HTTP/1.1" 302 - "-" "curl/8.7.1" 27
+192.0.2.10 - - [17/Nov/2026:12:22:10 -0700] "GET /thredds/catalog/catalog.html HTTP/1.1" 200 3519 "-" "Mozilla/5.0 (X11; Linux x86_64)" 273418
+192.0.2.10 - - [17/Nov/2026:12:22:10 -0700] "GET /thredds/ HTTP/1.1" 302 - "-" "curl/8.7.1" 27104
 this line is not an access log entry and is skipped
-192.0.2.11 - jdoe [17/Nov/2026:12:22:11 -0700] "GET /thredds/fileServer/testdata/missing.nc HTTP/1.1" 404 1024 "https://example.com/data.html" "Wget/1.21.4" 5
+192.0.2.11 - jdoe [17/Nov/2026:12:22:11 -0700] "GET /thredds/fileServer/testdata/missing.nc HTTP/1.1" 404 1024 "https://example.com/data.html" "Wget/1.21.4" 5162
 127.0.0.1 - - [17/Jun/2015:13:48:32 -0600] "GET /thredds/ HTTP/1.1" 302 -

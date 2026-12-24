@@ -8,11 +8,16 @@ package thredds.logs;
 import static com.google.common.truth.Truth.assertThat;
 
 import com.google.re2j.Matcher;
+import java.beans.Introspector;
+import java.beans.PropertyDescriptor;
 import java.io.File;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import thredds.logs.ServletLogParser.ServletLog;
 
@@ -158,5 +163,19 @@ public class TestServletLogParser {
     assertThat(m.group(3)).startsWith("/thredds/dodsC/fmrc/NCEP/NAM/CONUS_20km/surface/forecast/");
     assertThat(m.group(3)).endsWith(",pressure_layer,height_above_ground_layer");
     assertThat(m.group(4)).isEqualTo("HTTP/1.1\"");
+  }
+
+  @Test
+  public void timesStayInMilliseconds() throws Exception {
+    // the TDS logs milliseconds; only the Tomcat access log uses microseconds
+    ServletLog completedWithSize = readSample(null, null).get(4);
+    assertThat(completedWithSize.took()).isEqualTo(273);
+    assertThat(completedWithSize.tookUnit()).isEqualTo("msecs");
+
+    Map<String, String> displayNames =
+        Arrays.stream(Introspector.getBeanInfo(ServletLog.class, Object.class).getPropertyDescriptors())
+            .collect(Collectors.toMap(PropertyDescriptor::getName, PropertyDescriptor::getDisplayName));
+    assertThat(displayNames).containsEntry("msecs", "msecs");
+    assertThat(displayNames).doesNotContainKey("microsecs");
   }
 }

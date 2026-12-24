@@ -18,13 +18,20 @@ import java.util.*;
  * @since Apr 10, 2008
  */
 public class LogReader {
+  /** The micro sign, used in the units shown for access-log times (Tomcat {@code %D} logs microseconds). */
+  public static final String MICRO = "\u00B5";
+
   private static SimpleDateFormat df = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
 
   public interface LogParser {
     Log nextLog(BufferedReader reader) throws IOException;
   }
 
-  public static class Log {
+  /**
+   * One log entry. Subclasses hold the time taken to process the request, in the unit their log uses: microseconds for
+   * Tomcat access logs, milliseconds for TDS servlet logs.
+   */
+  public abstract static class Log {
     public String getIp() {
       return ip;
     }
@@ -49,10 +56,6 @@ public class LogReader {
       return returnCode;
     }
 
-    public long getMsecs() {
-      return msecs;
-    }
-
     public long getBytes() {
       return sizeBytes;
     }
@@ -64,19 +67,25 @@ public class LogReader {
     public long date;
     String verb, referrer, client;
     int returnCode;
-    long msecs, sizeBytes;
+    long sizeBytes;
     String ip, path, http;
+
+    /** Time taken to process the request, in {@link #tookUnit()}, or -1 if it was not logged. */
+    abstract long took();
+
+    /** The unit of {@link #took()}, as shown to the user. */
+    abstract String tookUnit();
 
     public String toCSV() {
       // return ip + "," + date + ",\"" + verb + "\","+ path + "\"," + returnCode + "," + sizeBytes + ",\"" + referrer +
       // "\",\"" + client + "\"," + msecs;
       return ip + "," + getDate() + "," + verb + ",\"" + getPath() + "\"," + returnCode + "," + sizeBytes + ",\""
-          + referrer + "\",\"" + client + "\"," + msecs;
+          + referrer + "\",\"" + client + "\"," + took();
     }
 
     public String toString() {
       return ip + " [" + getDate() + "] " + verb + " " + getPath() + " " + http + " " + returnCode + " " + sizeBytes
-          + " " + referrer + " " + client + " " + msecs;
+          + " " + referrer + " " + client + " " + took() + " " + tookUnit();
     }
 
     public void toString(Formatter f) {
@@ -90,7 +99,7 @@ public class LogReader {
       f.format("date = %s%n", getDate());
       f.format("verb = %s%n", verb);
       f.format("status = %d%n", returnCode);
-      f.format("took = %d msecs%n", msecs);
+      f.format("took = %d %s%n", took(), tookUnit());
       f.format("size = %d bytes%n", sizeBytes);
       f.format("from address = %s%n", ip);
       f.format("client = %s%n", client);

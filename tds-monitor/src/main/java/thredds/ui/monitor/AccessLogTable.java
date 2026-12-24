@@ -10,6 +10,8 @@ import java.time.ZoneId;
 import org.jfree.data.time.Minute;
 import org.jfree.data.time.TimeSeries;
 import thredds.logs.AccessLogParser;
+import thredds.logs.AccessLogParser.AccessLog;
+import thredds.logs.DisplayNameBeanInfo;
 import thredds.logs.LogCategorizer;
 import thredds.logs.LogReader;
 import ucar.ui.widget.BAMutil;
@@ -44,8 +46,8 @@ public class AccessLogTable extends JPanel {
   private ucar.ui.prefs.BeanTable logTable, userTable, datarootTable, serviceTable, clientTable;
   private JPanel timeSeriesPanel;
 
-  private ArrayList<LogReader.Log> completeLogs;
-  private ArrayList<LogReader.Log> restrictLogs;
+  private ArrayList<AccessLog> completeLogs;
+  private ArrayList<AccessLog> restrictLogs;
 
   private boolean calcUser = true;
   private boolean calcRoot = true;
@@ -67,10 +69,10 @@ public class AccessLogTable extends JPanel {
     this.dnsLookup = dnsLookup;
     PopupMenu varPopup;
 
-    logTable = new BeanTable(LogReader.Log.class, (PreferencesExt) prefs.node("Logs"), false);
+    logTable = new BeanTable(AccessLog.class, (PreferencesExt) prefs.node("Logs"), false);
     logTable.addListSelectionListener(new ListSelectionListener() {
       public void valueChanged(ListSelectionEvent e) {
-        LogReader.Log log = (LogReader.Log) logTable.getSelectedBean();
+        AccessLog log = (AccessLog) logTable.getSelectedBean();
         if (log == null)
           return;
         infoTA.setText(log.toString());
@@ -80,7 +82,7 @@ public class AccessLogTable extends JPanel {
     varPopup = new PopupMenu(logTable.getJTable(), "Options");
     varPopup.addAction("Show", new AbstractAction() {
       public void actionPerformed(ActionEvent e) {
-        LogReader.Log log = (LogReader.Log) logTable.getSelectedBean();
+        AccessLog log = (AccessLog) logTable.getSelectedBean();
         if (log == null)
           return;
         Formatter f = new Formatter();
@@ -91,7 +93,7 @@ public class AccessLogTable extends JPanel {
     });
     varPopup.addAction("DNS Lookup", new AbstractAction() {
       public void actionPerformed(ActionEvent e) {
-        LogReader.Log log = (LogReader.Log) logTable.getSelectedBean();
+        AccessLog log = (AccessLog) logTable.getSelectedBean();
         if (log == null)
           return;
         try {
@@ -104,7 +106,7 @@ public class AccessLogTable extends JPanel {
     });
     varPopup.addAction("Resend URL", new AbstractAction() {
       public void actionPerformed(ActionEvent e) {
-        LogReader.Log log = (LogReader.Log) logTable.getSelectedBean();
+        AccessLog log = (AccessLog) logTable.getSelectedBean();
         if (log == null)
           return;
         String urlString = log.getPath();
@@ -217,7 +219,7 @@ public class AccessLogTable extends JPanel {
     tabbedPanel.setSelectedIndex(0);
 
     tabbedPanel.addChangeListener(e -> {
-      java.util.ArrayList<LogReader.Log> useBeans = (java.util.ArrayList<LogReader.Log>) logTable.getBeans();
+      java.util.ArrayList<AccessLog> useBeans = (java.util.ArrayList<AccessLog>) logTable.getBeans();
 
       int idx = tabbedPanel.getSelectedIndex();
       String title = tabbedPanel.getTitleAt(idx);
@@ -343,7 +345,7 @@ public class AccessLogTable extends JPanel {
   void restrictLogs(String restrict) {
 
     restrictLogs = new ArrayList<>(1000);
-    for (LogReader.Log log : completeLogs) {
+    for (AccessLog log : completeLogs) {
       String ip = log.getIp();
       if (ip.startsWith(restrict))
         continue;
@@ -364,30 +366,31 @@ public class AccessLogTable extends JPanel {
   ////////////////////////////////////////////////////////
 
   static class MyClosure implements LogReader.Closure {
-    ArrayList<LogReader.Log> logs;
+    ArrayList<AccessLog> logs;
 
-    MyClosure(ArrayList<LogReader.Log> logs) {
+    MyClosure(ArrayList<AccessLog> logs) {
       this.logs = logs;
     }
 
     public void process(LogReader.Log log) {
-      logs.add(log);
+      logs.add((AccessLog) log); // AccessLogParser makes only AccessLog
     }
   }
 
   ////////////////////////////////////////////////
 
+  /** Totals for a group of access log entries. Times are in microseconds, as Tomcat logs {@code %D}. */
   public static class Accum {
     public String getName() {
       return name;
     }
 
-    public long getMsecs() {
-      return msecs;
+    public long getMicrosecs() {
+      return microsecs;
     }
 
-    public long getMsecsPerRequest() {
-      return msecs / count;
+    public long getMicrosecsPerRequest() {
+      return microsecs / count;
     }
 
     public long getKbytes() {
@@ -398,9 +401,9 @@ public class AccessLogTable extends JPanel {
       return count;
     }
 
-    ArrayList<LogReader.Log> logs = new ArrayList<>(100);
+    ArrayList<AccessLog> logs = new ArrayList<>(100);
     String name;
-    long msecs;
+    long microsecs;
     long bytes;
     int count;
 
@@ -410,11 +413,19 @@ public class AccessLogTable extends JPanel {
       this.name = name;
     }
 
-    void add(LogReader.Log log) {
+    void add(AccessLog log) {
       logs.add(log);
       count++;
       bytes += log.getBytes();
-      msecs += log.getMsecs();
+      microsecs += log.getMicrosecs();
+    }
+  }
+
+  /** Shows the time columns of the {@link Accum} tables as "µsecs". Found by the {@link java.beans.Introspector}. */
+  public static class AccumBeanInfo extends DisplayNameBeanInfo {
+    public AccumBeanInfo() {
+      super(Accum.class, Map.of("microsecs", AccessLogParser.MICROSECS, "microsecsPerRequest",
+          AccessLogParser.MICROSECS + "PerRequest"));
     }
   }
 
@@ -471,7 +482,7 @@ public class AccessLogTable extends JPanel {
 
   }
 
-  void initClientLogs(ArrayList<LogReader.Log> logs) {
+  void initClientLogs(ArrayList<AccessLog> logs) {
     if (!calcClient)
       return;
     if (logs == null)
@@ -479,7 +490,7 @@ public class AccessLogTable extends JPanel {
 
     HashMap<String, Client> map = new HashMap<>();
 
-    for (LogReader.Log log : logs) {
+    for (AccessLog log : logs) {
       String clientName = log.getClient();
       if (clientName == null)
         clientName = "";
@@ -497,7 +508,7 @@ public class AccessLogTable extends JPanel {
 
   private boolean showDNStime;
 
-  void initUserLogs(ArrayList<LogReader.Log> logs) {
+  void initUserLogs(ArrayList<AccessLog> logs) {
     if (!calcUser)
       return;
     if (logs == null)
@@ -505,7 +516,7 @@ public class AccessLogTable extends JPanel {
 
     HashMap<String, User> map = new HashMap<>();
 
-    for (LogReader.Log log : logs) {
+    for (AccessLog log : logs) {
       User accum = map.get(log.getIp());
       if (accum == null) {
         accum = new User(log.getIp());
@@ -552,7 +563,7 @@ public class AccessLogTable extends JPanel {
 
   }
 
-  void initDatarootLogs(ArrayList<LogReader.Log> logs) {
+  void initDatarootLogs(ArrayList<AccessLog> logs) {
     if (!calcRoot)
       return;
     if (logs == null)
@@ -560,7 +571,7 @@ public class AccessLogTable extends JPanel {
 
     HashMap<String, Dataroot> map = new HashMap<>();
 
-    for (LogReader.Log log : logs) {
+    for (AccessLog log : logs) {
       String path = log.getPath();
       if (path == null)
         continue;
@@ -588,7 +599,7 @@ public class AccessLogTable extends JPanel {
     }
   }
 
-  void initServiceLogs(ArrayList<LogReader.Log> logs) {
+  void initServiceLogs(ArrayList<AccessLog> logs) {
     if (!calcService)
       return;
     if (logs == null)
@@ -596,7 +607,7 @@ public class AccessLogTable extends JPanel {
 
     HashMap<String, Service> map = new HashMap<>();
 
-    for (LogReader.Log log : logs) {
+    for (AccessLog log : logs) {
       String path = log.getPath();
       if (path == null) {
         System.out.printf("FAIL %s%n", log);
@@ -619,7 +630,7 @@ public class AccessLogTable extends JPanel {
 
   // construct the TImeSeries plot for the list of logs passed in
 
-  private void showTimeSeriesAll(java.util.List<LogReader.Log> logs) {
+  private void showTimeSeriesAll(java.util.List<AccessLog> logs) {
     TimeSeries bytesSentData = new TimeSeries("Bytes Sent", Minute.class);
     TimeSeries timeTookData = new TimeSeries("Average Latency", Minute.class);
     TimeSeries nreqData = new TimeSeries("Number of Requests", Minute.class);
@@ -639,7 +650,7 @@ public class AccessLogTable extends JPanel {
     long timeTook = 0;
     long total_count = 0;
     long count = 0;
-    for (LogReader.Log log : logs) {
+    for (AccessLog log : logs) {
       long msecs = log.date;
       if (msecs - current > period) {
         if (current > 0) {
@@ -652,7 +663,7 @@ public class AccessLogTable extends JPanel {
         current = msecs;
       }
       bytes += log.getBytes();
-      timeTook += log.getMsecs();
+      timeTook += log.getMicrosecs();
       count++;
     }
     if (count > 0)
@@ -677,7 +688,7 @@ public class AccessLogTable extends JPanel {
       long count, long timeTook) {
 
     bytesSentData.add(new Minute(date), bytes / 1000. / 1000.);
-    double latency = (double) timeTook / count / 1000.;
+    double latency = (double) timeTook / count / 1.0e6; // microseconds to seconds
     // timeTookData.add(new Minute(date), (latency > 10*1000) ? 0 : latency); // note latency limited to 10 secs.
     timeTookData.add(new Minute(date), latency);
     nreqData.add(new Minute(date), (double) count);
