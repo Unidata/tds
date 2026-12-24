@@ -5,12 +5,19 @@
 
 package thredds.logs;
 
+import static com.google.common.truth.Truth.assertThat;
+
 import org.junit.jupiter.api.Test;
 
 public class TestPathMatcher {
 
+  private static String matchRoot(PathMatcher m, String path) {
+    PathMatcher.Match match = m.match(path);
+    return match == null ? null : match.root;
+  }
+
   @Test
-  public void testStuff() {
+  public void findsLongestMatchingPrefix() {
     PathMatcher m = new PathMatcher();
     m.put("/thredds/dods/test/longer");
     m.put("/thredds/dods/test");
@@ -22,21 +29,13 @@ public class TestPathMatcher {
     m.put("ncmodels");
     m.put("ncmodels/bzipped");
 
-
-    doit(m, "nope");
-    doit(m, "/thredds/dods/test");
-    doit(m, "/thredds/dods/test/lo");
-    doit(m, "/thredds/dods/test/longer/donger");
-    doit(m, "myworldly");
-    doit(m, "/my");
-    doit(m, "mysnot");
-
-    doit(m, "ncmodels/canonical");
+    assertThat(matchRoot(m, "nope")).isNull();
+    assertThat(matchRoot(m, "/thredds/dods/test")).isEqualTo("/thredds/dods/test");
+    assertThat(matchRoot(m, "/thredds/dods/test/lo")).isEqualTo("/thredds/dods/test");
+    assertThat(matchRoot(m, "/thredds/dods/test/longer/donger")).isEqualTo("/thredds/dods/test/longer");
+    assertThat(matchRoot(m, "myworldly")).isEqualTo("myworld");
+    assertThat(matchRoot(m, "/my")).isNull();
+    assertThat(matchRoot(m, "mysnot")).isNull();
+    assertThat(matchRoot(m, "ncmodels/canonical")).isEqualTo("ncmodels");
   }
-
-  // testing
-  private void doit(PathMatcher m, String s) {
-    System.out.println(s + " == " + m.match(s));
-  }
-
 }

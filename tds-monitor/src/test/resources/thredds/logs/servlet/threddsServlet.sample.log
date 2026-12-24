@@ -1,0 +1,11 @@
+2026-11-17T12:21:42.077 -0700 [      6254][        ] WARN  - org.apache.velocity.deprecation - configuration key 'resource.loader' has been deprecated in favor of 'resource.loaders'
+2026-11-17T12:22:10.098 -0700 [     34275][       1] INFO  - threddsServlet - Remote host: 0:0:0:0:0:0:0:1 - Request: "GET /thredds/ HTTP/1.1"
+2026-11-17T12:22:10.125 -0700 [     34302][       1] INFO  - threddsServlet - Request Completed - 302 - -1 - 27
+2026-11-17T12:22:10.128 -0700 [     34305][       2] INFO  - threddsServlet - Remote host: 192.0.2.10 - Request: "GET /thredds/catalog/catalog.html HTTP/1.1"
+2026-11-17T12:22:10.401 -0700 [     34578][       2] INFO  - threddsServlet - Request Completed - 200 - 3519 - 273
+2026-11-17T12:22:11.025 -0700 [     35202][       3] INFO  - threddsServlet - Remote host: 192.0.2.10 - Request: "GET /thredds/dodsC/scanLocal/dapGolden_corrupt.nc4.dods?b_corrupt%5b0:1:15%5d HTTP/1.1"
+2026-11-17T12:22:11.036 -0700 [     35213][       3] ERROR - thredds.server.opendap.OpendapServlet - request= ReqState:
+  serverClassName:    'null'
+  dataSet:            'scanLocal/dapGolden_corrupt.nc4'
+  requestSuffix:      'dods'
+2026-11-17T12:22:11.041 -0700 [     35218][       3] INFO  - threddsServlet - Request Completed - 500 - -1 - 16
