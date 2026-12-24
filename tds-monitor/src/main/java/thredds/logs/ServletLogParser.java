@@ -221,7 +221,8 @@ public class ServletLogParser implements LogReader.LogParser {
   }
 
   // 2010-04-21T13:05:22.006 -0600
-  private SimpleDateFormat df = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+  // Only the clock time is read: the time is kept as logged (see LogReader.LOG_TIME_ZONE).
+  private SimpleDateFormat df = LogReader.logDateFormat("yyyy-MM-dd'T'HH:mm:ss");
 
   private long convertDate(String accessDateFormat) {
     // 30/Sep/2009:23:50:47 -0600

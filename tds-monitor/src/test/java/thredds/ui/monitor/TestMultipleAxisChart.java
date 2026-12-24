@@ -13,13 +13,18 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
+import java.util.Date;
+import java.util.Locale;
 import java.util.Random;
+import java.util.TimeZone;
 import javax.swing.JFrame;
+import org.jfree.chart.axis.DateAxis;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.data.time.Minute;
 import org.jfree.data.time.RegularTimePeriod;
 import org.jfree.data.time.TimeSeries;
 import org.junit.jupiter.api.Test;
+import thredds.logs.LogReader;
 
 public class TestMultipleAxisChart {
   private static final Color[] EXPECTED_COLORS = {Color.black, Color.red, Color.blue, Color.green};
@@ -83,6 +88,28 @@ public class TestMultipleAxisChart {
       assertThat(plot.getRenderer(i).getSeriesPaint(0)).isEqualTo(EXPECTED_COLORS[i]);
       assertThat(plot.getRangeAxis(i).getLabelPaint()).isEqualTo(EXPECTED_COLORS[i]);
       assertThat(plot.getRangeAxis(i).getTickLabelPaint()).isEqualTo(EXPECTED_COLORS[i]);
+    }
+  }
+
+  @Test
+  public void placesAndLabelsTimesInTheGivenZone() {
+    TimeZone saved = TimeZone.getDefault();
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"));
+      TimeZone zone = LogReader.LOG_TIME_ZONE;
+      Date logged = new Date(java.time.Instant.parse("2026-11-17T12:22:00Z").toEpochMilli());
+      TimeSeries series = new TimeSeries("Bytes Sent");
+      series.add(new Minute(logged, zone, Locale.US), 1.0);
+
+      MultipleAxisChart chart = new MultipleAxisChart("Access Logs", "window", "Mbytes Sent", series, zone);
+      chart.addSeries("Number of Requests", series);
+      XYPlot plot = (XYPlot) chart.chart.getPlot();
+
+      assertThat(((DateAxis) plot.getDomainAxis()).getTimeZone()).isEqualTo(zone);
+      assertThat(plot.getDataset(0).getXValue(0, 0)).isEqualTo((double) logged.getTime());
+      assertThat(plot.getDataset(1).getXValue(0, 0)).isEqualTo((double) logged.getTime());
+    } finally {
+      TimeZone.setDefault(saved);
     }
   }
 

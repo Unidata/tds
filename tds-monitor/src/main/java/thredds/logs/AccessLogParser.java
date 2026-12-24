@@ -70,7 +70,8 @@ public class AccessLogParser implements LogReader.LogParser {
   // 127.0.0.1 - - [17/Jun/2015:13:48:32 -0600] "GET /thredds/ HTTP/1.1" 302 -
 
   // 30/Sep/2009:23:50:47 -0600
-  private SimpleDateFormat formatFrom = new SimpleDateFormat("dd/MMM/yyyy:HH:mm:ss Z");
+  // The offset is not read: the time is kept as logged (see LogReader.LOG_TIME_ZONE).
+  private SimpleDateFormat formatFrom = LogReader.logDateFormat("dd/MMM/yyyy:HH:mm:ss");
 
   static Pattern regPattern =
       // 1 2 3 4 5 6 7 8 9 5 6 7 8 9

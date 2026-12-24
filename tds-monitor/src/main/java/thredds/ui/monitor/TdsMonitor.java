@@ -14,7 +14,7 @@ import com.github.lgooddatepicker.optionalusertools.DateVetoPolicy;
 import com.github.lgooddatepicker.zinternaltools.DateVetoPolicyMinimumMaximumDate;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.LocalTime;
 import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.config.AuthSchemes;
 import ucar.httpservices.*;
@@ -199,6 +199,17 @@ public class TdsMonitor extends JPanel {
     }
   }
 
+  /** 00:00:00 on the day of the given log time (see LogReader.LOG_TIME_ZONE). */
+  static LocalDateTime startOfDay(Date logTime) {
+    return logTime.toInstant().atZone(LogReader.LOG_TIME_ZONE.toZoneId()).toLocalDate().atStartOfDay();
+  }
+
+  /** 23:59:59 on the day of the given log time (see LogReader.LOG_TIME_ZONE). */
+  static LocalDateTime endOfDay(Date logTime) {
+    return logTime.toInstant().atZone(LogReader.LOG_TIME_ZONE.toZoneId()).toLocalDate()
+        .atTime(LocalTime.of(23, 59, 59));
+  }
+
   ///////////////////////////
 
   private abstract class OpPanel extends JPanel {
@@ -338,10 +349,11 @@ public class TdsMonitor extends JPanel {
       Date logStart = manager.getStartDate();
       Date logEnd = manager.getEndDate();
 
+      // start with whole days: midnight on the first day with logs, to 23:59:59 on the last
       if (logStart != null)
-        startDate = logStart.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        startDate = startOfDay(logStart);
       if (logEnd != null)
-        endDate = logEnd.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        endDate = endOfDay(logEnd);
 
       // default - disable widgets until we know there are available dates/times
       dateTimePickerStart.setEnabled(false);

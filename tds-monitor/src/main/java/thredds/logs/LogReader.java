@@ -21,7 +21,20 @@ public class LogReader {
   /** The micro sign, used in the units shown for access-log times (Tomcat {@code %D} logs microseconds). */
   public static final String MICRO = "\u00B5";
 
-  private static SimpleDateFormat df = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+  /**
+   * The zone log times are kept in. Each entry's time is the clock time written in the log, stored as if it were UTC,
+   * so it is shown exactly as logged, whatever the timezone of this machine or of the server. Anything that turns a log
+   * time into text, a chart position or a date-range bound must use this zone.
+   */
+  public static final TimeZone LOG_TIME_ZONE = TimeZone.getTimeZone("UTC");
+
+  public static SimpleDateFormat logDateFormat(String pattern) {
+    SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
+    format.setTimeZone(LOG_TIME_ZONE);
+    return format;
+  }
+
+  private static SimpleDateFormat df = logDateFormat("yyyy-MM-dd'T'HH:mm:ss");
 
   public interface LogParser {
     Log nextLog(BufferedReader reader) throws IOException;
@@ -36,6 +49,7 @@ public class LogReader {
       return ip;
     }
 
+    /** The time as logged, in milliseconds since 1970 as if the log's clock time were UTC; see LOG_TIME_ZONE. */
     public long getDateMillisec() {
       return date;
     }

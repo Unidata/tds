@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import thredds.logs.LogReader;
 import java.util.*;/*
                     * 
                     * /**
@@ -60,9 +62,9 @@ public class LogLocalManager {
     this.isAccess = isAccess;
     where = isAccess ? "access" : "thredds";
 
-    // default is local time zone
+    // file names carry the server's clock time; keep it as written, like the log entries (LogReader.LOG_TIME_ZONE)
     String format = isAccess ? "yyyy-MM-dd" : "yyyy-MM-dd-HH";
-    localFormat = new SimpleDateFormat(format, Locale.US);
+    localFormat = LogReader.logDateFormat(format);
   }
 
   public String getRoots() {
@@ -196,9 +198,9 @@ public class LogLocalManager {
 
     Date extractStartDate(String name) {
       if (!isAccess && name.equals(specialLog)) {
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.HOUR_OF_DAY, -1);
-        return cal.getTime();
+        // the current log: assume it started an hour ago, by this machine's clock, kept as clock time like the logs
+        LocalDateTime anHourAgo = LocalDateTime.now().minusHours(1);
+        return Date.from(anHourAgo.atZone(LogReader.LOG_TIME_ZONE.toZoneId()).toInstant());
 
       } else {
         try {

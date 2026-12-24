@@ -6,7 +6,6 @@
 package thredds.ui.monitor;
 
 import com.github.lgooddatepicker.components.DateTimePicker;
-import java.time.ZoneId;
 import thredds.logs.LogReader;
 import thredds.logs.ServletLogParser;
 import ucar.ui.widget.BAMutil;
@@ -263,8 +262,8 @@ public class ServletLogTable extends JPanel {
   public void showLogs(MergeFilter filter) {
     Date start = null, end = null;
     try {
-      start = Date.from(dateTimePickerStart.getDateTimeStrict().atZone(ZoneId.systemDefault()).toInstant());
-      end = Date.from(dateTimePickerEnd.getDateTimeStrict().atZone(ZoneId.systemDefault()).toInstant());
+      start = Date.from(dateTimePickerStart.getDateTimeStrict().atZone(LogReader.LOG_TIME_ZONE.toZoneId()).toInstant());
+      end = Date.from(dateTimePickerEnd.getDateTimeStrict().atZone(LogReader.LOG_TIME_ZONE.toZoneId()).toInstant());
       logFiles = manager.getLocalFiles(start, end);
     } catch (Exception e) {
       e.printStackTrace();

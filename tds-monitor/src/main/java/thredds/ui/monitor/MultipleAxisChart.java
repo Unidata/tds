@@ -12,6 +12,7 @@ import org.jfree.chart.ChartPanel;
 import org.jfree.chart.ChartUtilities;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.AxisLocation;
+import org.jfree.chart.axis.DateAxis;
 import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.plot.PlotOrientation;
@@ -20,6 +21,7 @@ import org.jfree.chart.renderer.xy.StandardXYItemRenderer;
 import org.jfree.chart.renderer.xy.XYItemRenderer;
 import org.jfree.data.time.TimeSeries;
 import org.jfree.data.time.TimeSeriesCollection;
+import java.util.TimeZone;
 
 /**
  * This demo shows a time series chart that has multiple range axes.
@@ -27,6 +29,7 @@ import org.jfree.data.time.TimeSeriesCollection;
 public class MultipleAxisChart extends JPanel {
 
   JFreeChart chart;
+  private final TimeZone zone;
 
   /**
    * A demonstration application showing how to create a time series chart
@@ -38,8 +41,21 @@ public class MultipleAxisChart extends JPanel {
    * @param series1 the data
    */
   public MultipleAxisChart(String title1, String xaxis1, String yaxis1, TimeSeries series1) {
+    this(title1, xaxis1, yaxis1, series1, TimeZone.getDefault());
+  }
 
-    TimeSeriesCollection dataset1 = new TimeSeriesCollection();
+  /**
+   * A time series chart with multiple axes, whose time axis is shown in the given zone.
+   *
+   * @param title1 the frame title.
+   * @param xaxis1 xaxis title
+   * @param yaxis1 yaxis title
+   * @param series1 the data, made with time periods in the same zone
+   * @param zone the zone to place and label the times in
+   */
+  public MultipleAxisChart(String title1, String xaxis1, String yaxis1, TimeSeries series1, TimeZone zone) {
+    this.zone = zone;
+    TimeSeriesCollection dataset1 = new TimeSeriesCollection(zone);
     dataset1.addSeries(series1);
 
     chart = ChartFactory.createTimeSeriesChart(title1, xaxis1, yaxis1, dataset1, true, true, false);
@@ -47,6 +63,7 @@ public class MultipleAxisChart extends JPanel {
     // chart.addSubtitle(new TextTitle("Four datasets and four range axes."));
     XYPlot plot = (XYPlot) chart.getPlot();
     plot.setOrientation(PlotOrientation.VERTICAL);
+    ((DateAxis) plot.getDomainAxis()).setTimeZone(zone);
 
     this.setLayout(new BorderLayout());
     this.add(new ChartPanel(chart), BorderLayout.CENTER);
@@ -62,7 +79,7 @@ public class MultipleAxisChart extends JPanel {
     plot.setRangeAxis(axisNum, axis2);
     plot.setRangeAxisLocation(1, AxisLocation.BOTTOM_OR_LEFT);
 
-    TimeSeriesCollection dataset = new TimeSeriesCollection();
+    TimeSeriesCollection dataset = new TimeSeriesCollection(zone);
     dataset.addSeries(series);
 
     plot.setDataset(axisNum, dataset);

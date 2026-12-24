@@ -29,8 +29,9 @@ public class TestAccessLogParser {
   // %s %b) and one line that is not a log entry.
   private static final String SAMPLE = "/thredds/logs/access/access.sample.log";
 
-  private static long epochMillis(String instant) {
-    return Instant.parse(instant).toEpochMilli();
+  /** Log times are kept as the clock time written in the log, stored as if UTC (LogReader.LOG_TIME_ZONE). */
+  private static long asLogged(String clockTime) {
+    return Instant.parse(clockTime + "Z").toEpochMilli();
   }
 
   private static List<AccessLogParser.AccessLog> readSample(LogReader.LogFilter filter, LogReader.Stats stats)
@@ -52,7 +53,8 @@ public class TestAccessLogParser {
     AccessLogParser.AccessLog log = new AccessLogParser().parseLog(line);
     assertThat(log).isNotNull();
     assertThat(log.getIp()).isEqualTo("24.18.236.132");
-    assertThat(log.getDateMillisec()).isEqualTo(epochMillis("2011-02-05T00:49:03Z"));
+    assertThat(log.getDateMillisec()).isEqualTo(asLogged("2011-02-04T17:49:03"));
+    assertThat(log.getDate()).isEqualTo("2011-02-04T17:49:03");
     assertThat(log.verb).isEqualTo("GET");
     assertThat(log.getPath())
         .isEqualTo("/thredds/fileServer//nexrad/level3/N0R/YUX/20110205/Level3_YUX_N0R_20110205_0011.nids");
@@ -75,7 +77,8 @@ public class TestAccessLogParser {
 
     AccessLogParser.AccessLog ok = logs.get(0);
     assertThat(ok.getIp()).isEqualTo("192.0.2.10");
-    assertThat(ok.getDateMillisec()).isEqualTo(epochMillis("2026-11-17T19:22:10Z"));
+    assertThat(ok.getDateMillisec()).isEqualTo(asLogged("2026-11-17T12:22:10"));
+    assertThat(ok.getDate()).isEqualTo("2026-11-17T12:22:10");
     assertThat(ok.verb).isEqualTo("GET");
     assertThat(ok.getPath()).isEqualTo("/thredds/catalog/catalog.html");
     assertThat(ok.http).isEqualTo("HTTP/1.1");
@@ -103,7 +106,8 @@ public class TestAccessLogParser {
     AccessLogParser.AccessLog log = readSample(null, null).get(3);
 
     assertThat(log.getIp()).isEqualTo("127.0.0.1");
-    assertThat(log.getDateMillisec()).isEqualTo(epochMillis("2015-06-17T19:48:32Z"));
+    assertThat(log.getDateMillisec()).isEqualTo(asLogged("2015-06-17T13:48:32"));
+    assertThat(log.getDate()).isEqualTo("2015-06-17T13:48:32");
     assertThat(log.getPath()).isEqualTo("/thredds/");
     assertThat(log.getStatus()).isEqualTo(302);
     assertThat(log.getBytes()).isEqualTo(0);

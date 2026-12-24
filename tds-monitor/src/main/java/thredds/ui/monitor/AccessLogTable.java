@@ -6,7 +6,6 @@
 package thredds.ui.monitor;
 
 import com.github.lgooddatepicker.components.DateTimePicker;
-import java.time.ZoneId;
 import org.jfree.data.time.Minute;
 import org.jfree.data.time.TimeSeries;
 import thredds.logs.AccessLogParser;
@@ -266,8 +265,8 @@ public class AccessLogTable extends JPanel {
   void showLogs(LogReader.LogFilter filter) {
     Date start = null, end = null;
     try {
-      start = Date.from(dateTimePickerStart.getDateTimeStrict().atZone(ZoneId.systemDefault()).toInstant());
-      end = Date.from(dateTimePickerEnd.getDateTimeStrict().atZone(ZoneId.systemDefault()).toInstant());
+      start = Date.from(dateTimePickerStart.getDateTimeStrict().atZone(LogReader.LOG_TIME_ZONE.toZoneId()).toInstant());
+      end = Date.from(dateTimePickerEnd.getDateTimeStrict().atZone(LogReader.LOG_TIME_ZONE.toZoneId()).toInstant());
       accessLogFiles = manager.getLocalFiles(start, end);
     } catch (Exception e) {
       e.printStackTrace();
@@ -671,7 +670,8 @@ public class AccessLogTable extends JPanel {
     total_count += count;
     System.out.printf("showTimeSeriesAll: total_count = %d logs = %d%n", total_count, logs.size());
 
-    MultipleAxisChart mc = new MultipleAxisChart("Access Logs", intervalS + " window", "Mbytes Sent", bytesSentData);
+    MultipleAxisChart mc = new MultipleAxisChart("Access Logs", intervalS + " window", "Mbytes Sent", bytesSentData,
+        LogReader.LOG_TIME_ZONE);
     mc.addSeries("Number of Requests", nreqData);
     mc.addSeries("Average Latency (secs)", timeTookData);
     mc.finish(new java.awt.Dimension(1000, 1000));
@@ -687,11 +687,13 @@ public class AccessLogTable extends JPanel {
   void addPoint(TimeSeries bytesSentData, TimeSeries timeTookData, TimeSeries nreqData, Date date, long bytes,
       long count, long timeTook) {
 
-    bytesSentData.add(new Minute(date), bytes / 1000. / 1000.);
+    // the times are kept as logged, so place them in the log time zone, not this machine's
+    Minute minute = new Minute(date, LogReader.LOG_TIME_ZONE, Locale.US);
+    bytesSentData.add(minute, bytes / 1000. / 1000.);
     double latency = (double) timeTook / count / 1.0e6; // microseconds to seconds
     // timeTookData.add(new Minute(date), (latency > 10*1000) ? 0 : latency); // note latency limited to 10 secs.
-    timeTookData.add(new Minute(date), latency);
-    nreqData.add(new Minute(date), (double) count);
+    timeTookData.add(minute, latency);
+    nreqData.add(minute, (double) count);
   }
 
 }

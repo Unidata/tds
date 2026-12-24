@@ -61,8 +61,9 @@ public class TestServletLogParser {
     assertThat(start.where).isEqualTo("threddsServlet");
     assertThat(start.getReqTime()).isEqualTo(34275);
     assertThat(start.getReqSeq()).isEqualTo(1);
-    // the parser ignores the UTC offset, so compare local wall-clock time
+    // kept as logged: the clock time, without the UTC offset
     assertThat(start.getDate()).isEqualTo("2026-11-17T12:22:10");
+    assertThat(start.getDateMillisec()).isEqualTo(java.time.Instant.parse("2026-11-17T12:22:10Z").toEpochMilli());
 
     ServletLog done = logs.get(2);
     assertThat(done.isDone()).isTrue();
