@@ -7,7 +7,7 @@ package thredds.logs;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import com.google.re2j.Matcher;
+import java.util.regex.Matcher;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.io.File;

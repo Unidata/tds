@@ -5,10 +5,10 @@
 
 package thredds.logs;
 
-import com.google.re2j.Matcher;
-import com.google.re2j.Pattern;
 import ucar.nc2.util.EscapeStrings;
 import java.text.SimpleDateFormat;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Date;
 import java.util.Formatter;
 import java.io.BufferedReader;
@@ -131,12 +131,18 @@ public class ServletLogParser implements LogReader.LogParser {
 
   private static final Pattern donePattern = Pattern.compile("^Request Completed - (.*) - (.*) - (.*)");
   static final Pattern startPattern = Pattern.compile("^Remote host: ([^-]+) - Request: \"(\\w+) (.*) (.*)");
-  static final Pattern commonPattern =
-      Pattern.compile("^(\\d+-\\d+-\\d+T\\d+:\\d+:\\d+\\.\\d+ [+-]\\d+) \\[(.*)]\\[(.*)] (\\w+)[\\s]+- ([^-]+) - (.*)");
+  // The bracketed fields are %10r and %8X{ID}: they cannot contain ']', and [^\\]]* keeps the match fast on long lines.
+  static final Pattern commonPattern = Pattern.compile(
+      "^(\\d+-\\d+-\\d+T\\d+:\\d+:\\d+\\.\\d+ [+-]\\d+) \\[([^\\]]*)]\\[([^\\]]*)] (\\w+)[\\s]+- ([^-]+) - (.*)");
+
+  // One-line lookahead: the line that starts the next entry, read while finishing the previous one, with its match.
+  private BufferedReader pendingReader;
+  private String pendingLine;
+  private Matcher pendingMatch;
 
   /*
    * Difficult thing is to return the extra line assocated with the previous good log
-   * We do this by not returning until we get a match on the next log. We have to rewind.
+   * We do this by not returning until we get a match on the next log, which is kept for the next call.
    */
   public LogReader.Log nextLog(BufferedReader dataIS) throws IOException {
 
@@ -144,23 +150,30 @@ public class ServletLogParser implements LogReader.LogParser {
     boolean haveLog = false;
 
     while (true) {
-      dataIS.mark(20 * 1000); // track where we are
-      String line = dataIS.readLine();
+      String line;
+      Matcher m;
+      if (pendingLine != null && pendingReader == dataIS) {
+        line = pendingLine;
+        m = pendingMatch;
+      } else {
+        line = dataIS.readLine();
+        m = (line == null) ? null : matchStart(line);
+      }
+      // a lookahead from another reader (a file not read to its end) is dropped
+      pendingReader = null;
+      pendingLine = null;
+      pendingMatch = null;
       if (line == null) {
         return haveLog ? log : null;
       }
 
       try {
-        Matcher m = commonPattern.matcher(line);
-        if (m.matches()) {
-          if (haveLog) { // have a log, next one matches, proceed
-            try {
-              dataIS.reset();
-              return log;
-
-            } catch (Throwable t) {
-              System.out.println("Cant reset " + line);
-            }
+        if (m != null) {
+          if (haveLog) { // this line starts the next log: keep it for the next call
+            pendingReader = dataIS;
+            pendingLine = line;
+            pendingMatch = m;
+            return log;
           }
           haveLog = true; // next match will return the current log
 
@@ -218,6 +231,17 @@ public class ServletLogParser implements LogReader.LogParser {
       }
     }
 
+  }
+
+  /**
+   * Matches a line that starts a log entry, or returns null. Such a line starts with a digit, so most other lines, such
+   * as stack traces, are passed over without running the regex.
+   */
+  private static Matcher matchStart(String line) {
+    if (line.isEmpty() || line.charAt(0) < '0' || line.charAt(0) > '9')
+      return null;
+    Matcher m = commonPattern.matcher(line);
+    return m.matches() ? m : null;
   }
 
   // 2010-04-21T13:05:22.006 -0600
