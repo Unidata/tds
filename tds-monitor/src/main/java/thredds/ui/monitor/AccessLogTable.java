@@ -384,12 +384,14 @@ public class AccessLogTable extends JPanel {
       return name;
     }
 
+    /** Total time of the requests that logged one, or -1 if none did (Tomcat's default pattern has no time). */
     public long getMicrosecs() {
-      return microsecs;
+      return (timedCount == 0) ? -1 : microsecs;
     }
 
+    /** Average time of the requests that logged one, or -1 if none did. */
     public long getMicrosecsPerRequest() {
-      return microsecs / count;
+      return (timedCount == 0) ? -1 : microsecs / timedCount;
     }
 
     public long getKbytes() {
@@ -402,9 +404,10 @@ public class AccessLogTable extends JPanel {
 
     ArrayList<AccessLog> logs = new ArrayList<>(100);
     String name;
-    long microsecs;
+    long microsecs; // total of the logged times
     long bytes;
-    int count;
+    int count; // all requests
+    int timedCount; // requests that logged a time
 
     public Accum() {}
 
@@ -416,7 +419,10 @@ public class AccessLogTable extends JPanel {
       logs.add(log);
       count++;
       bytes += log.getBytes();
-      microsecs += log.getMicrosecs();
+      if (log.getMicrosecs() >= 0) { // -1: no time logged
+        microsecs += log.getMicrosecs();
+        timedCount++;
+      }
     }
   }
 
@@ -644,36 +650,13 @@ public class AccessLogTable extends JPanel {
       System.out.printf("Illegal Time interval=%s %n", intervalS);
     }
 
-    long current = 0;
-    long bytes = 0;
-    long timeTook = 0;
-    long total_count = 0;
-    long count = 0;
-    for (AccessLog log : logs) {
-      long msecs = log.date;
-      if (msecs - current > period) {
-        if (current > 0) {
-          total_count += count;
-          addPoint(bytesSentData, timeTookData, nreqData, new Date(current), bytes, count, timeTook);
-        }
-        bytes = 0;
-        count = 0;
-        timeTook = 0;
-        current = msecs;
-      }
-      bytes += log.getBytes();
-      timeTook += log.getMicrosecs();
-      count++;
-    }
-    if (count > 0)
-      addPoint(bytesSentData, timeTookData, nreqData, new Date(current), bytes, count, timeTook);
-    total_count += count;
-    System.out.printf("showTimeSeriesAll: total_count = %d logs = %d%n", total_count, logs.size());
+    boolean anyTimed = fillTimeSeries(logs, period, bytesSentData, timeTookData, nreqData);
 
     MultipleAxisChart mc = new MultipleAxisChart("Access Logs", intervalS + " window", "Mbytes Sent", bytesSentData,
         LogReader.LOG_TIME_ZONE);
     mc.addSeries("Number of Requests", nreqData);
-    mc.addSeries("Average Latency (secs)", timeTookData);
+    if (anyTimed) // logs in Tomcat's default pattern have no times
+      mc.addSeries("Average Latency (secs)", timeTookData);
     mc.finish(new java.awt.Dimension(1000, 1000));
 
     // MultipleAxisChart mc = new MultipleAxisChart("Bytes Sent", "5 min average", "Mbytes/sec", bytesSentData);
@@ -684,16 +667,60 @@ public class AccessLogTable extends JPanel {
     timeSeriesPanel.add(mc);
   }
 
-  void addPoint(TimeSeries bytesSentData, TimeSeries timeTookData, TimeSeries nreqData, Date date, long bytes,
-      long count, long timeTook) {
+  /**
+   * Adds one point per window of {@code period} milliseconds to each series. Latency is averaged over the requests that
+   * logged a time; a window with none gets no latency value, which leaves a gap in the line.
+   *
+   * @return true if any request logged a time
+   */
+  static boolean fillTimeSeries(List<AccessLog> logs, long period, TimeSeries bytesSentData, TimeSeries timeTookData,
+      TimeSeries nreqData) {
+    long current = 0;
+    long bytes = 0;
+    long timeTook = 0;
+    long total_count = 0;
+    long count = 0;
+    long timedCount = 0;
+    boolean anyTimed = false;
+    for (AccessLog log : logs) {
+      long msecs = log.date;
+      if (msecs - current > period) {
+        if (current > 0) {
+          total_count += count;
+          addPoint(bytesSentData, timeTookData, nreqData, new Date(current), bytes, count, timeTook, timedCount);
+        }
+        bytes = 0;
+        count = 0;
+        timeTook = 0;
+        timedCount = 0;
+        current = msecs;
+      }
+      bytes += log.getBytes();
+      count++;
+      if (log.getMicrosecs() >= 0) { // -1: no time logged
+        timeTook += log.getMicrosecs();
+        timedCount++;
+        anyTimed = true;
+      }
+    }
+    if (count > 0)
+      addPoint(bytesSentData, timeTookData, nreqData, new Date(current), bytes, count, timeTook, timedCount);
+    total_count += count;
+    System.out.printf("showTimeSeriesAll: total_count = %d logs = %d%n", total_count, logs.size());
+    return anyTimed;
+  }
+
+  private static void addPoint(TimeSeries bytesSentData, TimeSeries timeTookData, TimeSeries nreqData, Date date,
+      long bytes, long count, long timeTook, long timedCount) {
 
     // the times are kept as logged, so place them in the log time zone, not this machine's
     Minute minute = new Minute(date, LogReader.LOG_TIME_ZONE, Locale.US);
     bytesSentData.add(minute, bytes / 1000. / 1000.);
-    double latency = (double) timeTook / count / 1.0e6; // microseconds to seconds
-    // timeTookData.add(new Minute(date), (latency > 10*1000) ? 0 : latency); // note latency limited to 10 secs.
+    // average over the requests that logged a time, in seconds; none: no value, a gap in the line
+    Double latency = (timedCount == 0) ? null : (double) timeTook / timedCount / 1.0e6;
     timeTookData.add(minute, latency);
     nreqData.add(minute, (double) count);
   }
+
 
 }
