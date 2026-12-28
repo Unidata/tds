@@ -46,6 +46,7 @@ dependencyResolutionManagement {
         includeModule("edu.ucar", "netcdf4")
         includeModule("edu.ucar", "netcdf-java-bom")
         includeModule("edu.ucar", "opendap")
+        includeModule("edu.ucar", "uibase")
         includeModule("edu.ucar", "uicdm")
         includeModule("edu.ucar", "waterml")
         includeModule("edu.ucar.unidata", "libblosc2-native")
@@ -64,7 +65,6 @@ dependencyResolutionManagement {
         includeModule("edu.ucar", "libzstd-jna")
         includeModule("edu.ucar", "netcdf-java-platform")
         includeModule("edu.ucar", "udunits")
-        includeModule("edu.ucar", "uibase")
         includeModule("edu.ucar.unidata", "libaec-native")
         includeModule("edu.ucar.unidata", "libzstd-native")
         includeModule("edu.wisc.ssec", "visad-mcidas-slim-ucar-ns")
@@ -100,6 +100,8 @@ include(":tdcommon")
 include(":tds-ugrid")
 
 include(":tds-gcdm")
+
+include(":tds-monitor")
 
 // depends on :d4servlet
 include(":d4ts")

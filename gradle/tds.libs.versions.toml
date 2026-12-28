@@ -22,9 +22,13 @@ jakartaee = "11.0.0"
 jaxen = "2.1.0"
 jcommander = "1.82"
 jdom2 = "2.0.6.1"
+# jfreechart 1.5.x has an incompatible API (used by tds-monitor)
+jfree-jcommon = "1.0.24"
+jfree-jfreechart = "1.0.19"
 joda-time = "2.15.2"
 json = "20261213"
 jsr305 = "3.0.2"
+lgooddatepicker = "11.2.1"
 libblosc2 = "2.23.1.0"
 log4j = "2.26.1"
 logback-classic = "1.6.10"
@@ -82,8 +86,13 @@ jakarta-servletApi = { module = "jakarta.servlet:jakarta.servlet-api", version.r
 jakarta-validationApi = { module = "jakarta.validation:jakarta.validation-api" }
 jaxen = { module = "jaxen:jaxen", version.ref = "jaxen" }
 jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom2" }
+# http://www.jfree.org/
+jfree-jcommon = { module = "org.jfree:jcommon", version.ref = "jfree-jcommon" }
+jfree-jfreechart = { module = "org.jfree:jfreechart", version.ref = "jfree-jfreechart" }
 jodaTime = { module = "joda-time:joda-time", version.ref = "joda-time" }
 json = { module = "org.json:json", version.ref = "json" }
+# Swing date/time pickers used by tds-monitor
+lgooddatepicker = { module = "com.github.lgooddatepicker:LGoodDatePicker", version.ref = "lgooddatepicker" }
 log4j-bom = { module = "org.apache.logging.log4j:log4j-bom", version.ref = "log4j" }
 log4j-jakartaWeb = { module = "org.apache.logging.log4j:log4j-jakarta-web" }
 log4j-slf4j2Impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl" }
@@ -124,6 +133,7 @@ ucar-httpservices = { module = "edu.ucar:httpservices" }
 ucar-netcdf4 = { module = "edu.ucar:netcdf4" }
 ucar-netcdfJavaBom = { module = "edu.ucar:netcdf-java-bom", version.ref = "netcdf-java" }
 ucar-opendap = { module = "edu.ucar:opendap" }
+ucar-uibase = { module = "edu.ucar:uibase", version.ref = "netcdf-java" }
 ucar-uicdm = { module = "edu.ucar:uicdm", version.ref = "netcdf-java" }
 ucar-waterml = { module = "edu.ucar:waterml" }
 unidata-libblosc2Native = { module = "edu.ucar.unidata:libblosc2-native", version.ref = "libblosc2" }
