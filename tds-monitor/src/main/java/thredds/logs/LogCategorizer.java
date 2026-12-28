@@ -5,7 +5,7 @@
 
 package thredds.logs;
 
-import ucar.unidata.util.StringUtil2;
+import java.util.Set;
 
 /**
  * Class Description.
@@ -160,29 +160,58 @@ public class LogCategorizer {
 
   private static String roots;
 
-  public static void setRoots(String raw) {
-    if (null != raw)
-      roots = raw;
+  public static synchronized void setRoots(String raw) {
+    roots = raw;
+    pathMatcher = null;
   }
 
+  /**
+   * Parse the data roots into a PathMatcher keyed by data root path. Each line of the TDS output looks like
+   * {@code " path -> dirLocation; type=X[; restrict=Y][; services=[A, B]]"}. Lines in the older
+   * {@code "path,dirLocation[,type]"} form are accepted too. Other lines are ignored.
+   */
   public static PathMatcher readRoots() {
     PathMatcher pathMatcher = new PathMatcher();
-    String rootString = StringUtil2.replace(roots, "\n", ",");
-    String[] roots = rootString.split(",");
-    for (int i = 0; i < roots.length; i += 2) {
+    if (roots == null)
+      return pathMatcher;
+
+    for (String line : roots.split("\\R")) {
+      String path = parseRootPath(line);
+      if (path == null)
+        continue;
       if (showRoots)
-        System.out.printf("  %-40s %-40s%n", roots[i], roots[i + 1]);
-      pathMatcher.put(roots[i]);
+        System.out.printf("  %-40s %s%n", path, line.trim());
+      pathMatcher.put(path);
     }
 
     return pathMatcher;
   }
 
+  private static String parseRootPath(String line) {
+    line = line.trim();
+    if (line.isEmpty())
+      return null;
+
+    int pos = line.indexOf(" -> ");
+    if (pos < 0)
+      pos = line.indexOf(','); // older format
+    if (pos <= 0)
+      return null;
+
+    String path = line.substring(0, pos).trim();
+    return path.isEmpty() ? null : path;
+  }
+
   private static PathMatcher pathMatcher;
 
-  public static String getDataroot(String path, int status) {
+  private static synchronized PathMatcher getPathMatcher() {
     if (pathMatcher == null)
       pathMatcher = readRoots();
+    return pathMatcher;
+  }
+
+  public static String getDataroot(String path, int status) {
+    PathMatcher pathMatcher = getPathMatcher();
 
     String ss = getServiceSpecial(path);
     if (ss != null)
@@ -195,18 +224,11 @@ public class LogCategorizer {
       return "zervice-root";
 
     String dataRoot = null;
-    String spath = path.substring(9); // remove /thredds/
-    String service = findService(spath);
-    if (service != null) {
-      // if (service.equals("radarServer")) dataRoot = "radarServer";
-      // else if (service.equals("casestudies")) dataRoot = "casestudies";
-      // else if (service.equals("dqc")) dataRoot = "dqc";
-      if (spath.length() > service.length()) {
-        spath = spath.substring(service.length() + 1);
-        PathMatcher.Match match = pathMatcher.match(spath);
-        if (match != null)
-          dataRoot = match.root;
-      }
+    String datasetPath = getDatasetPath(path.substring(9)); // remove /thredds/
+    if (datasetPath != null) {
+      PathMatcher.Match match = pathMatcher.match(datasetPath);
+      if (match != null)
+        dataRoot = match.root;
     }
 
     if (dataRoot == null) {
@@ -215,11 +237,36 @@ public class LogCategorizer {
     }
 
     if (dataRoot == null) {
-      service = getService(path);
+      String service = getService(path);
       dataRoot = (service != null) ? "zervice-" + service : "unknown";
     }
     return dataRoot;
   }
+
+  /**
+   * Remove the service from a request path, leaving the dataset path, which starts with the data root.
+   *
+   * @param spath request path with the leading /thredds/ removed
+   * @return the dataset path that follows the service, or null if spath has no known service or no dataset path
+   */
+  static String getDatasetPath(String spath) {
+    String service = findService(spath);
+    if (service == null || !spath.startsWith("/", service.length()))
+      return null;
+
+    String datasetPath = spath.substring(service.length() + 1);
+    if (service.equals("ncss")) { // ncss/grid/<path> and ncss/point/<path>; older servers used ncss/<path>
+      for (String kind : ncssKinds) {
+        if (datasetPath.startsWith(kind)) {
+          datasetPath = datasetPath.substring(kind.length());
+          break;
+        }
+      }
+    }
+    return datasetPath.isEmpty() ? null : datasetPath;
+  }
+
+  private static final String[] ncssKinds = {"grid/", "point/"};
 
   // the ones that dont start with thredds
   public static String getServiceSpecial(String path) {
@@ -245,7 +292,7 @@ public class LogCategorizer {
     if (path.startsWith("/thredds/")) {
       String spath = path.substring(9);
       service = findService(spath);
-      if ((service == null) && (spath.startsWith("ncml") || spath.startsWith("uddc") || spath.startsWith("iso")))
+      if (service != null && ncIsoServices.contains(service))
         service = "ncIso";
       if ((service == null) && (spath.endsWith("xml") || spath.endsWith("html")))
         service = "catalog";
@@ -265,8 +312,16 @@ public class LogCategorizer {
     return service;
   }
 
-  public static String[] services = {"admin", "cataloggen", "catalog", "cdmremote", "cdmrfeature", "dodsC", "dqc",
-      "fileServer", "godiva2", "ncss", "ncstream", "radarServer", "remoteCatalogService", "view", "wcs", "wms"};
+  /**
+   * The first part of the request path after /thredds/. Matched by prefix, in order, so where one name starts
+   * another, the longer one comes first.
+   */
+  public static String[] services = {"admin", "cataloggen", "catalog", "cdmremote", "cdmrfeature", "dap4", "dodsC",
+      "dqc", "fileServer", "godiva2", "iso", "ncml", "ncss", "ncstream", "notebook", "radarServer",
+      "remoteCatalogService", "uddc", "view", "wcs", "wms"};
+
+  // reported together as "ncIso" in the service lens
+  private static final Set<String> ncIsoServices = Set.of("iso", "ncml", "uddc");
 
   public static String findService(String path) {
     for (String service : services) {
