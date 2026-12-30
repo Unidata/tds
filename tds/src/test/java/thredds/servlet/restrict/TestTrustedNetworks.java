@@ -182,7 +182,8 @@ public class TestTrustedNetworks {
         + "<RestrictedAccess><trustedNetworks><network cidr='10.20.0.0/16' role='metarDatasets'/></trustedNetworks>"
         + "</RestrictedAccess>");
     assertThat(trustedNetworks.isEnabled()).isTrue();
-    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets", List.of(CidrRange.parse("10.20.0.0/16")));
+    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets",
+        List.of(CidrRange.parse("10.20.0.0/16")));
   }
 
   @ParameterizedTest
@@ -256,7 +257,8 @@ public class TestTrustedNetworks {
     TrustedNetworks trustedNetworks = configured("<network cidr='10.20.0.0/16' role='metarDatasets'/>" + bad);
 
     assertThat(trustedNetworks.isEnabled()).isTrue();
-    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets", List.of(CidrRange.parse("10.20.0.0/16")));
+    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets",
+        List.of(CidrRange.parse("10.20.0.0/16")));
     assertThat(permits(trustedNetworks, from("10.20.3.4"), "metarDatasets")).isTrue();
     // the whole entry is left out, not just the part that is wrong
     assertThat(permits(trustedNetworks, from("10.30.3.4"), "metarDatasets")).isFalse();
@@ -277,7 +279,8 @@ public class TestTrustedNetworks {
     TrustedNetworks trustedNetworks = configured("<network cidr='10.20.0.0/16' role='metarDatasets'/>"
         + "<network cidr='10.30.0.1/16' allRoles='true'/><network cidr='10.0.0.0/7' role='r'/>");
 
-    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets", List.of(CidrRange.parse("10.20.0.0/16")));
+    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets",
+        List.of(CidrRange.parse("10.20.0.0/16")));
     List<String> errors = messages(startupEvents, Level.ERROR);
     assertThat(errors).hasSize(2);
     assertThat(errors.get(0)).contains("<network cidr=\"10.30.0.1/16\" allRoles=\"true\"/>");
@@ -402,7 +405,8 @@ public class TestTrustedNetworks {
     TrustedNetworks trustedNetworks =
         configured("<network cidr='10.20.0.0/16'><role>metarDatasets</role><role> metarDatasets </role></network>");
 
-    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets", List.of(CidrRange.parse("10.20.0.0/16")));
+    assertThat(trustedNetworks.getRangesByRole()).containsExactly("metarDatasets",
+        List.of(CidrRange.parse("10.20.0.0/16")));
     List<String> warnings = messages(startupEvents, Level.WARN);
     assertThat(warnings).hasSize(1);
     assertThat(warnings.get(0)).endsWith(": role 'metarDatasets' is listed more than once");
@@ -442,8 +446,8 @@ public class TestTrustedNetworks {
 
   @Test
   public void permitsListedNetworkForItsRole() throws Exception {
-    TrustedNetworks trustedNetworks = configured(
-        "<network cidr='10.20.0.0/16' role='metarDatasets'/>" + "<network cidr='2001:db8:42::/48' role='metarDatasets'/>");
+    TrustedNetworks trustedNetworks = configured("<network cidr='10.20.0.0/16' role='metarDatasets'/>"
+        + "<network cidr='2001:db8:42::/48' role='metarDatasets'/>");
     assertThat(trustedNetworks.isEnabled()).isTrue();
     assertThat(permits(trustedNetworks, from("10.20.3.4"), "metarDatasets")).isTrue();
     assertThat(permits(trustedNetworks, from("2001:db8:42::9"), "metarDatasets")).isTrue();

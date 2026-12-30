@@ -66,8 +66,8 @@ import ucar.nc2.internal.xml.SafeXml;
  * address is the proxy's unless Tomcat's {@code RemoteIpValve} is configured; forwarding headers are never read here.
  *
  * @see <a href=
- * "https://docs.unidata.ucar.edu/tds/current/adminguide/restrict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets">
- * Allow Trusted Networks To Access Restricted Datasets</a>
+ *      "https://docs.unidata.ucar.edu/tds/current/adminguide/restrict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets">
+ *      Allow Trusted Networks To Access Restricted Datasets</a>
  */
 @Component
 public class TrustedNetworks {
@@ -123,18 +123,18 @@ public class TrustedNetworks {
    * Read the configuration at startup, replacing any earlier one. Messages go to the {@code serverStartup} log.
    *
    * @param restrictedAccess every child of the root of threddsConfig.xml named {@value #CONFIG_ELEMENT}, ignoring case,
-   *                         in document order; empty or null if there is none
-   * @param contentDir       the TDS content directory ({@code ${tds.content.root.path}/thredds}), against which a
-   *                         relative {@value #FILE_ATTRIBUTE} path is resolved; if null, only an absolute path is
-   *                         accepted
+   *        in document order; empty or null if there is none
+   * @param contentDir the TDS content directory ({@code ${tds.content.root.path}/thredds}), against which a
+   *        relative {@value #FILE_ATTRIBUTE} path is resolved; if null, only an absolute path is
+   *        accepted
    * @return true if the feature is enabled
    */
   public synchronized boolean configure(@Nullable List<Element> restrictedAccess, @Nullable File contentDir) {
     Parsed parsed = parse(restrictedAccess, contentDir);
     networks = Networks.of(parsed.rangesByRole);
-      for (Message message : parsed.messages) {
-          message.logTo(startupLog);
-      }
+    for (Message message : parsed.messages) {
+      message.logTo(startupLog);
+    }
     return !parsed.rangesByRole.isEmpty();
   }
 
@@ -152,8 +152,8 @@ public class TrustedNetworks {
    * goes to the {@value #BYPASS_LOGGER_NAME} log. Only {@value #CONFIG_ELEMENT} is read; no other setting in the file
    * is applied. A file of networks that it names is read again too.
    *
-   * @param configFile  threddsConfig.xml
-   * @param contentDir  the TDS content directory, as for {@link #configure(List, File)}
+   * @param configFile threddsConfig.xml
+   * @param contentDir the TDS content directory, as for {@link #configure(List, File)}
    * @param requestedBy who asked for the reload, for the logs
    * @return what was read and what changed
    */
@@ -166,9 +166,9 @@ public class TrustedNetworks {
       try {
         Element root = ThreddsConfigReader.readRootElement(configFile);
         parsed = parse(ThreddsConfigReader.getRootChildrenIgnoreCase(root, CONFIG_ELEMENT), contentDir);
-          if (parsed.messages.isEmpty()) {
-              parsed = Parsed.disabled(Message.info("TrustedNetworks DISABLED: " + CONFIG_PATH + " is not configured"));
-          }
+        if (parsed.messages.isEmpty()) {
+          parsed = Parsed.disabled(Message.info("TrustedNetworks DISABLED: " + CONFIG_PATH + " is not configured"));
+        }
       } catch (IOException | JDOMException e) {
         parsed = Parsed.disabled(Message.error("TrustedNetworks DISABLED: could not read " + configFile.getPath() + ": "
             + e.getMessage() + "; normal authentication applies to all restricted datasets"));
@@ -180,15 +180,15 @@ public class TrustedNetworks {
     boolean enabled = !parsed.rangesByRole.isEmpty();
 
     log.info("TrustedNetworks: reloading {} ({})", configFile.getPath(), requestedBy);
-      for (Message message : parsed.messages) {
-          message.logTo(log);
-      }
+    for (Message message : parsed.messages) {
+      message.logTo(log);
+    }
 
     List<String> changes = describeChanges(before, parsed.rangesByRole);
     bypassLog.info("configuration reloaded ({}): {}", requestedBy, enabled ? "ENABLED" : "DISABLED");
-      for (String change : changes) {
-          bypassLog.info("configuration change: {}", change);
-      }
+    for (String change : changes) {
+      bypassLog.info("configuration change: {}", change);
+    }
 
     return ReloadResult.of(enabled, parsed.messages, changes);
   }
@@ -206,22 +206,22 @@ public class TrustedNetworks {
       Set<CidrRange> nowSet = new HashSet<>(now);
       List<CidrRange> added = now.stream().filter(r -> !oldSet.contains(r)).toList();
       List<CidrRange> removed = old.stream().filter(r -> !nowSet.contains(r)).toList();
-        if (!added.isEmpty() || !removed.isEmpty()) {
-            changes.add("role=" + role + " added=" + added + " removed=" + removed);
-        }
-    }
-      if (changes.isEmpty()) {
-          changes.add("none");
+      if (!added.isEmpty() || !removed.isEmpty()) {
+        changes.add("role=" + role + " added=" + added + " removed=" + removed);
       }
+    }
+    if (changes.isEmpty()) {
+      changes.add("none");
+    }
     return changes;
   }
 
   // Read a configuration, changing nothing. Problems with the structure disable the whole feature; problems with one
   // entry skip that entry.
   private static Parsed parse(@Nullable List<Element> restrictedAccess, @Nullable File contentDir) {
-      if (restrictedAccess == null || restrictedAccess.isEmpty()) {
-          return Parsed.disabled();
-      }
+    if (restrictedAccess == null || restrictedAccess.isEmpty()) {
+      return Parsed.disabled();
+    }
 
     List<String> errors = new ArrayList<>();
     List<String> skipped = new ArrayList<>();
@@ -231,21 +231,19 @@ public class TrustedNetworks {
 
     // Each error and skipped entry starts with where it is (e.g. "in <source>: ")
     String in = "in " + CONFIG_PATH + ": ";
-      if (restrictedAccess.size() > 1) {
-          errors.add(
-              in + "<" + CONFIG_ELEMENT + "> appears " + restrictedAccess.size() + " times; only one is allowed");
-      }
+    if (restrictedAccess.size() > 1) {
+      errors.add(in + "<" + CONFIG_ELEMENT + "> appears " + restrictedAccess.size() + " times; only one is allowed");
+    }
 
     List<Element> trustedNetworksElements = new ArrayList<>();
     for (Element elem : restrictedAccess) {
-        if (!elem.getName().equals(CONFIG_ELEMENT)) {
-            errors
-                .add(in + "found <" + elem.getName() + ">; element names are case-sensitive, use <" + CONFIG_ELEMENT
-                    + ">");
-        }
-        for (Attribute attribute : elem.getAttributes()) {
-            errors.add(in + "unexpected attribute '" + attribute.getQualifiedName() + "' on <" + elem.getName() + ">");
-        }
+      if (!elem.getName().equals(CONFIG_ELEMENT)) {
+        errors
+            .add(in + "found <" + elem.getName() + ">; element names are case-sensitive, use <" + CONFIG_ELEMENT + ">");
+      }
+      for (Attribute attribute : elem.getAttributes()) {
+        errors.add(in + "unexpected attribute '" + attribute.getQualifiedName() + "' on <" + elem.getName() + ">");
+      }
       for (Element child : elem.getChildren()) {
         if (child.getName().equals(TRUSTED_NETWORKS_ELEMENT) && child.getNamespace() == elem.getNamespace()) {
           trustedNetworksElements.add(child);
@@ -257,64 +255,64 @@ public class TrustedNetworks {
               + TRUSTED_NETWORKS_ELEMENT + "> is allowed");
         }
       }
-        if (!elem.getTextTrim().isEmpty()) {
-            errors.add(in + "unexpected text '" + elem.getTextTrim() + "' in <" + elem.getName() + ">");
-        }
-    }
-      if (trustedNetworksElements.size() > 1) {
-          errors.add(in + "<" + TRUSTED_NETWORKS_ELEMENT + "> appears " + trustedNetworksElements.size()
-              + " times; only one is allowed");
+      if (!elem.getTextTrim().isEmpty()) {
+        errors.add(in + "unexpected text '" + elem.getTextTrim() + "' in <" + elem.getName() + ">");
       }
+    }
+    if (trustedNetworksElements.size() > 1) {
+      errors.add(in + "<" + TRUSTED_NETWORKS_ELEMENT + "> appears " + trustedNetworksElements.size()
+          + " times; only one is allowed");
+    }
 
     // Where the entries are located (directly in threddsConfig.xml, or a file of their own)
     String source = CONFIG_PATH;
-      for (Element trustedNetworks : trustedNetworksElements) {
-          source = readTrustedNetworks(trustedNetworks, contentDir, errors, skipped, warnings, result);
-      }
+    for (Element trustedNetworks : trustedNetworksElements) {
+      source = readTrustedNetworks(trustedNetworks, contentDir, errors, skipped, warnings, result);
+    }
 
     if (!errors.isEmpty()) {
-        for (String error : errors) {
-            messages.add(Message.error("TrustedNetworks: invalid configuration " + error));
-        }
-        for (String entry : skipped) {
-            messages.add(Message.error("TrustedNetworks: invalid entry " + entry));
-        }
+      for (String error : errors) {
+        messages.add(Message.error("TrustedNetworks: invalid configuration " + error));
+      }
+      for (String entry : skipped) {
+        messages.add(Message.error("TrustedNetworks: invalid entry " + entry));
+      }
       messages.add(Message.error("TrustedNetworks DISABLED: " + errors.size() + " problem"
           + (errors.size() == 1 ? "" : "s") + " with the structure of " + CONFIG_PATH
           + "; normal authentication applies to all restricted datasets. See " + DOCS_URL));
       return new Parsed(Collections.emptyMap(), messages);
     }
 
-      for (String entry : skipped) {
-          messages.add(Message.error("TrustedNetworks: skipping invalid entry " + entry));
-      }
+    for (String entry : skipped) {
+      messages.add(Message.error("TrustedNetworks: skipping invalid entry " + entry));
+    }
 
     if (result.isEmpty()) {
-        if (skipped.isEmpty()) {
-            messages.add(Message.warn("TrustedNetworks DISABLED: " + source + " is present but lists no networks"));
-        } else {
-            messages.add(Message.error("TrustedNetworks DISABLED: every entry in " + source
-                + " is invalid; normal authentication applies to all restricted datasets. See " + DOCS_URL));
-        }
+      if (skipped.isEmpty()) {
+        messages.add(Message.warn("TrustedNetworks DISABLED: " + source + " is present but lists no networks"));
+      } else {
+        messages.add(Message.error("TrustedNetworks DISABLED: every entry in " + source
+            + " is invalid; normal authentication applies to all restricted datasets. See " + DOCS_URL));
+      }
       return new Parsed(Collections.emptyMap(), messages);
     }
 
     Map<String, List<CidrRange>> frozen = new LinkedHashMap<>();
     result.forEach((role, ranges) -> frozen.put(role, List.copyOf(ranges)));
 
-      if (!source.equals(CONFIG_PATH)) {
-          messages.add(Message.info("TrustedNetworks: networks read from " + source));
-      }
-      for (Map.Entry<String, List<CidrRange>> entry : frozen.entrySet()) {
-          messages.add(Message.info("TrustedNetworks ENABLED: role=" + entry.getKey() + " ranges=" + entry.getValue()));
-      }
-      if (!skipped.isEmpty()) {
-          messages.add(Message.warn("TrustedNetworks ENABLED with " + skipped.size() + " invalid entr"
-              + (skipped.size() == 1 ? "y" : "ies") + " skipped; see the errors above. See " + DOCS_URL));
-      }
-      for (String warning : warnings) {
-          messages.add(Message.warn("TrustedNetworks: " + warning));
-      }
+    if (!source.equals(CONFIG_PATH)) {
+      messages.add(Message.info("TrustedNetworks: networks read from " + source));
+    }
+    for (Map.Entry<String, List<CidrRange>> entry : frozen.entrySet()) {
+      messages.add(Message.info("TrustedNetworks ENABLED: role=" + entry.getKey() + " ranges=" + entry.getValue()));
+    }
+    if (!skipped.isEmpty()) {
+      messages.add(Message.warn("TrustedNetworks ENABLED with " + skipped.size() + " invalid entr"
+          + (skipped.size() == 1 ? "y" : "ies") + " skipped; see the errors above. See " + DOCS_URL));
+    }
+    for (String warning : warnings) {
+      messages.add(Message.warn("TrustedNetworks: " + warning));
+    }
     messages.add(Message.info(
         "TrustedNetworks: requests from these networks skip authentication for datasets with the matching restrictAccess role. "
             + "Requests from web browsers are not let through. Behind a reverse proxy, configure Tomcat's RemoteIpValve first. See "
@@ -326,10 +324,10 @@ public class TrustedNetworks {
    * Read a {@code trustedNetworks} element of threddsConfig.xml: its {@code network} entries, or the file of networks
    * that its {@value #FILE_ATTRIBUTE} attribute names.
    *
-   * @param errors   problems with the structure, which disable the whole feature, are added here
-   * @param skipped  each invalid entry, with what is wrong with it, is added here; the entry is left out
+   * @param errors problems with the structure, which disable the whole feature, are added here
+   * @param skipped each invalid entry, with what is wrong with it, is added here; the entry is left out
    * @param warnings ranges often shared by many users, and a file others can write, are added here
-   * @param result   the valid ranges, by role
+   * @param result the valid ranges, by role
    * @return where the entries are: RestrictedAccess.trustedNetworks, or the path of the file
    */
   private static String readTrustedNetworks(Element trustedNetworks, @Nullable File contentDir, List<String> errors,
@@ -337,13 +335,12 @@ public class TrustedNetworks {
     String in = "in " + CONFIG_PATH + ": ";
     String fileRef = null;
     for (Attribute attribute : trustedNetworks.getAttributes()) {
-        if (attribute.getName().equals(FILE_ATTRIBUTE) && attribute.getNamespace() == Namespace.NO_NAMESPACE) {
-            fileRef = attribute.getValue();
-        } else {
-            errors.add(
-                in + "unexpected attribute '" + attribute.getQualifiedName() + "' on <" + TRUSTED_NETWORKS_ELEMENT
-                    + ">");
-        }
+      if (attribute.getName().equals(FILE_ATTRIBUTE) && attribute.getNamespace() == Namespace.NO_NAMESPACE) {
+        fileRef = attribute.getValue();
+      } else {
+        errors.add(
+            in + "unexpected attribute '" + attribute.getQualifiedName() + "' on <" + TRUSTED_NETWORKS_ELEMENT + ">");
+      }
     }
     if (fileRef == null) {
       readNetworks(trustedNetworks, CONFIG_PATH, errors, skipped, warnings, result);
@@ -357,13 +354,13 @@ public class TrustedNetworks {
       return CONFIG_PATH;
     }
     File file = resolveNetworksFile(fileRef, contentDir, errors);
-      if (file == null) {
-          return CONFIG_PATH;
-      }
+    if (file == null) {
+      return CONFIG_PATH;
+    }
     Element root = readNetworksFile(file, contentDir, errors, warnings);
-      if (root == null) {
-          return file.getPath();
-      }
+    if (root == null) {
+      return file.getPath();
+    }
 
     String inFile = "in " + file.getPath() + ": ";
     if (!root.getName().equals(TRUSTED_NETWORKS_ELEMENT) || root.getNamespace() != Namespace.NO_NAMESPACE) {
@@ -372,11 +369,10 @@ public class TrustedNetworks {
       return file.getPath();
     }
     // A file can't try to name another file
-      for (Attribute attribute : root.getAttributes()) {
-          errors.add(
-              inFile + "unexpected attribute '" + attribute.getQualifiedName() + "' on <" + TRUSTED_NETWORKS_ELEMENT
-                  + ">");
-      }
+    for (Attribute attribute : root.getAttributes()) {
+      errors.add(
+          inFile + "unexpected attribute '" + attribute.getQualifiedName() + "' on <" + TRUSTED_NETWORKS_ELEMENT + ">");
+    }
     readNetworks(root, file.getPath(), errors, skipped, warnings, result);
     return file.getPath();
   }
@@ -433,16 +429,16 @@ public class TrustedNetworks {
       try {
         Set<PosixFilePermission> permissions = Files.getPosixFilePermissions(file.toPath());
         List<String> writers = new ArrayList<>();
-          if (permissions.contains(PosixFilePermission.GROUP_WRITE)) {
-              writers.add("its group");
-          }
-          if (permissions.contains(PosixFilePermission.OTHERS_WRITE)) {
-              writers.add("all users");
-          }
-          if (!writers.isEmpty()) {
-              warnings.add(file.getPath() + " can be written by " + String.join(" and ", writers)
-                  + "; anyone who can write it can trust a network. Let only Tomcat's administrators write it");
-          }
+        if (permissions.contains(PosixFilePermission.GROUP_WRITE)) {
+          writers.add("its group");
+        }
+        if (permissions.contains(PosixFilePermission.OTHERS_WRITE)) {
+          writers.add("all users");
+        }
+        if (!writers.isEmpty()) {
+          warnings.add(file.getPath() + " can be written by " + String.join(" and ", writers)
+              + "; anyone who can write it can trust a network. Let only Tomcat's administrators write it");
+        }
       } catch (UnsupportedOperationException | IOException e) {
         // not a POSIX file system: nothing to check
       }
@@ -457,10 +453,9 @@ public class TrustedNetworks {
   private static void readNetworks(Element trustedNetworks, String source, List<String> errors, List<String> skipped,
       List<String> warnings, Map<String, Set<CidrRange>> result) {
     String in = "in " + source + ": ";
-      if (!trustedNetworks.getTextTrim().isEmpty()) {
-          errors.add(
-              in + "unexpected text '" + trustedNetworks.getTextTrim() + "' in <" + TRUSTED_NETWORKS_ELEMENT + ">");
-      }
+    if (!trustedNetworks.getTextTrim().isEmpty()) {
+      errors.add(in + "unexpected text '" + trustedNetworks.getTextTrim() + "' in <" + TRUSTED_NETWORKS_ELEMENT + ">");
+    }
 
     for (Element child : trustedNetworks.getChildren()) {
       if (!child.getName().equals(NETWORK_ELEMENT) || child.getNamespace() != trustedNetworks.getNamespace()) {
@@ -483,13 +478,13 @@ public class TrustedNetworks {
     String roleAttribute = null;
     for (Attribute attribute : network.getAttributes()) {
       boolean ours = attribute.getNamespace() == network.getNamespace();
-        if (ours && attribute.getName().equals(CIDR_ATTRIBUTE)) {
-            cidr = attribute.getValue();
-        } else if (ours && attribute.getName().equals(ROLE_ATTRIBUTE)) {
-            roleAttribute = attribute.getValue();
-        } else {
-            problems.add("unexpected attribute '" + attribute.getQualifiedName() + "'");
-        }
+      if (ours && attribute.getName().equals(CIDR_ATTRIBUTE)) {
+        cidr = attribute.getValue();
+      } else if (ours && attribute.getName().equals(ROLE_ATTRIBUTE)) {
+        roleAttribute = attribute.getValue();
+      } else {
+        problems.add("unexpected attribute '" + attribute.getQualifiedName() + "'");
+      }
     }
 
     // The roles, in the order listed
@@ -499,16 +494,16 @@ public class TrustedNetworks {
         problems.add("unexpected element <" + child.getQualifiedName() + ">; only <" + ROLE_ELEMENT + "> is allowed");
         continue;
       }
-        if (!child.getAttributes().isEmpty()) {
-            problems.add("<" + ROLE_ELEMENT + "> must not have attributes");
-        }
-        if (!child.getChildren().isEmpty()) {
-            problems.add("<" + ROLE_ELEMENT + "> must not contain elements");
-        }
+      if (!child.getAttributes().isEmpty()) {
+        problems.add("<" + ROLE_ELEMENT + "> must not have attributes");
+      }
+      if (!child.getChildren().isEmpty()) {
+        problems.add("<" + ROLE_ELEMENT + "> must not contain elements");
+      }
       String role = child.getTextTrim();
-        if (role.isEmpty()) {
-            problems.add("a <" + ROLE_ELEMENT + "> element is empty");
-        }
+      if (role.isEmpty()) {
+        problems.add("a <" + ROLE_ELEMENT + "> element is empty");
+      }
       roleElements.add(role);
     }
 
@@ -519,11 +514,11 @@ public class TrustedNetworks {
       problems.add(
           "a role is required: a '" + ROLE_ATTRIBUTE + "' attribute, or one or more <" + ROLE_ELEMENT + "> elements");
     } else if (roleAttribute != null) {
-        if (roleAttribute.isBlank()) {
-            problems.add("the '" + ROLE_ATTRIBUTE + "' attribute is empty");
-        } else if (!roleAttribute.equals(roleAttribute.trim())) {
-            problems.add("role '" + roleAttribute + "' has leading or trailing spaces");
-        }
+      if (roleAttribute.isBlank()) {
+        problems.add("the '" + ROLE_ATTRIBUTE + "' attribute is empty");
+      } else if (!roleAttribute.equals(roleAttribute.trim())) {
+        problems.add("role '" + roleAttribute + "' has leading or trailing spaces");
+      }
     }
 
     String text = network.getTextTrim();
@@ -538,19 +533,19 @@ public class TrustedNetworks {
         problems.add("the '" + CIDR_ATTRIBUTE + "' attribute is required");
       }
     } else {
-        if (!text.isEmpty()) {
-            problems.add("must not contain text");
-        }
+      if (!text.isEmpty()) {
+        problems.add("must not contain text");
+      }
       if (!cidr.equals(cidr.trim())) {
         problems.add("range '" + cidr + "' has leading or trailing spaces");
       } else {
         try {
           range = CidrRange.parse(cidr);
           int minPrefix = range.isIpv4() ? MIN_IPV4_PREFIX : MIN_IPV6_PREFIX;
-            if (range.getPrefixLength() < minPrefix) {
-                problems.add("prefix /" + range.getPrefixLength() + " is broader than the allowed minimum /" + minPrefix
-                    + "; list narrower ranges instead");
-            }
+          if (range.getPrefixLength() < minPrefix) {
+            problems.add("prefix /" + range.getPrefixLength() + " is broader than the allowed minimum /" + minPrefix
+                + "; list narrower ranges instead");
+          }
         } catch (IllegalArgumentException e) {
           problems.add(e.getMessage());
         }
@@ -567,29 +562,28 @@ public class TrustedNetworks {
     if (roleAttribute != null) {
       roles.add(roleAttribute);
       // A role name may contain a comma (an LDAP distinguished name), so the attribute is never split
-        if (roleAttribute.indexOf(',') >= 0) {
-            warnings.add(
-                in + describe(network) + ": '" + roleAttribute + "' is read as one role; to trust this range for"
-                    + " several roles, list each in a <" + ROLE_ELEMENT + "> element");
-        }
+      if (roleAttribute.indexOf(',') >= 0) {
+        warnings.add(in + describe(network) + ": '" + roleAttribute + "' is read as one role; to trust this range for"
+            + " several roles, list each in a <" + ROLE_ELEMENT + "> element");
+      }
     }
     for (String role : roleElements) {
-        if (!roles.add(role)) {
-            warnings.add(in + describe(network) + ": role '" + role + "' is listed more than once");
-        }
+      if (!roles.add(role)) {
+        warnings.add(in + describe(network) + ": role '" + role + "' is listed more than once");
+      }
     }
 
     for (Map.Entry<CidrRange, String> shared : SHARED_RANGES.entrySet()) {
-        if (range.overlaps(shared.getKey())) {
-            warnings.add("role=" + String.join(",", roles) + " range " + range + " overlaps " + shared.getKey() + " ("
-                + shared.getValue() + ")");
-        }
+      if (range.overlaps(shared.getKey())) {
+        warnings.add("role=" + String.join(",", roles) + " range " + range + " overlaps " + shared.getKey() + " ("
+            + shared.getValue() + ")");
+      }
     }
 
     // A set keeps the listed order and drops duplicates without scanning the entries so far
-      for (String role : roles) {
-          result.computeIfAbsent(role, r -> new LinkedHashSet<>()).add(range);
-      }
+    for (String role : roles) {
+      result.computeIfAbsent(role, r -> new LinkedHashSet<>()).add(range);
+    }
   }
 
   // An element as it appears in the configuration (its attributes, text and elements.)
@@ -604,18 +598,18 @@ public class TrustedNetworks {
   // Much closer to what is contained in the config file.
   private static void describe(Element elem, StringBuilder sb) {
     sb.append('<').append(elem.getQualifiedName());
-      for (Attribute attribute : elem.getAttributes()) {
-          sb.append(' ').append(attribute.getQualifiedName()).append("=\"").append(attribute.getValue()).append('"');
-      }
+    for (Attribute attribute : elem.getAttributes()) {
+      sb.append(' ').append(attribute.getQualifiedName()).append("=\"").append(attribute.getValue()).append('"');
+    }
     String text = elem.getTextTrim();
     if (text.isEmpty() && elem.getChildren().isEmpty()) {
       sb.append("/>");
       return;
     }
     sb.append('>').append(text);
-      for (Element child : elem.getChildren()) {
-          describe(child, sb);
-      }
+    for (Element child : elem.getChildren()) {
+      describe(child, sb);
+    }
     sb.append("</").append(elem.getQualifiedName()).append('>');
   }
 
@@ -637,43 +631,43 @@ public class TrustedNetworks {
   /**
    * Check if the request can skip authentication for a dataset restricted to all of the supplied roles.
    *
-   * @param req   the request
+   * @param req the request
    * @param roles every restrictAccess role that applies to the dataset
    * @return the decision; {@link Decision#isPermitted()} only if the remote address is in a network trusted for every
-   * role, and the request is not from a browser
+   *         role, and the request is not from a browser
    */
   public Decision check(HttpServletRequest req, Collection<String> roles) {
     Map<String, CidrMatcher> current = networks.matcherByRole;
-      if (current.isEmpty() || roles == null || roles.isEmpty()) {
-          return Decision.NOT_TRUSTED;
-      }
+    if (current.isEmpty() || roles == null || roles.isEmpty()) {
+      return Decision.NOT_TRUSTED;
+    }
 
     byte[] address = null;
     Map<String, CidrRange> matched = new LinkedHashMap<>();
     for (String role : roles) {
       CidrMatcher matcher = role == null ? null : current.get(role);
-        if (matcher == null) {
-            return Decision.NOT_TRUSTED;
-        }
+      if (matcher == null) {
+        return Decision.NOT_TRUSTED;
+      }
       if (address == null) {
         InetAddress parsed = parseRemoteAddress(req.getRemoteAddr());
-          if (parsed == null) {
-              return Decision.NOT_TRUSTED;
-          }
+        if (parsed == null) {
+          return Decision.NOT_TRUSTED;
+        }
         address = parsed.getAddress();
       }
       // The first listed range that contains the address, found without scanning the list
       CidrRange match = matcher.find(address);
-        if (match == null) {
-            return Decision.NOT_TRUSTED;
-        }
+      if (match == null) {
+        return Decision.NOT_TRUSTED;
+      }
       matched.put(role, match);
     }
 
     String browserHeader = findBrowserHeader(req);
-      if (browserHeader != null) {
-          return new Decision(Decision.Outcome.BROWSER, matched, browserHeader);
-      }
+    if (browserHeader != null) {
+      return new Decision(Decision.Outcome.BROWSER, matched, browserHeader);
+    }
     return new Decision(Decision.Outcome.PERMITTED, matched, null);
   }
 
@@ -682,8 +676,8 @@ public class TrustedNetworks {
    * <br>
    * Each request is logged once, however often it is recorded.
    *
-   * @param req      the request
-   * @param res      the response; may be null
+   * @param req the request
+   * @param res the response; may be null
    * @param decision the result of {@link #check} for this request
    */
   public void record(HttpServletRequest req, @Nullable HttpServletResponse res, Decision decision) {
@@ -693,9 +687,9 @@ public class TrustedNetworks {
         // some services check the same request more than once; log it once
         boolean alreadyLogged = roles.equals(req.getAttribute(BYPASS_REQUEST_ATTRIBUTE));
         req.setAttribute(BYPASS_REQUEST_ATTRIBUTE, roles);
-          if (res != null) {
-              res.setHeader("Cache-Control", "private");
-          }
+        if (res != null) {
+          res.setHeader("Cache-Control", "private");
+        }
         if (!alreadyLogged) {
           String ranges =
               decision.rangeByRole.values().stream().map(CidrRange::toString).collect(Collectors.joining(","));
@@ -726,18 +720,18 @@ public class TrustedNetworks {
   @Nullable
   static String findBrowserHeader(HttpServletRequest req) {
     Enumeration<String> names = req.getHeaderNames();
-      if (names == null) {
-          return null;
-      }
+    if (names == null) {
+      return null;
+    }
     while (names.hasMoreElements()) {
       String name = names.nextElement();
-        if (name == null) {
-            continue;
-        }
+      if (name == null) {
+        continue;
+      }
       String lower = name.toLowerCase(Locale.ROOT);
-        if (lower.startsWith("sec-fetch-") || lower.equals("origin")) {
-            return name;
-        }
+      if (lower.startsWith("sec-fetch-") || lower.equals("origin")) {
+        return name;
+      }
     }
     return null;
   }
@@ -745,20 +739,20 @@ public class TrustedNetworks {
   // Parse an IP literal without any DNS lookup; null if it is not one. A zone id is dropped.
   @Nullable
   static InetAddress parseRemoteAddress(@Nullable String remoteAddr) {
-      if (remoteAddr == null || remoteAddr.isEmpty()) {
-          return null;
-      }
+    if (remoteAddr == null || remoteAddr.isEmpty()) {
+      return null;
+    }
     String literal = remoteAddr;
-      if (literal.startsWith("[") && literal.endsWith("]")) {
-          literal = literal.substring(1, literal.length() - 1);
-      }
+    if (literal.startsWith("[") && literal.endsWith("]")) {
+      literal = literal.substring(1, literal.length() - 1);
+    }
     int zone = literal.indexOf('%');
-      if (zone >= 0) {
-          literal = literal.substring(0, zone);
-      }
-      if (!InetAddresses.isInetAddress(literal)) {
-          return null;
-      }
+    if (zone >= 0) {
+      literal = literal.substring(0, zone);
+    }
+    if (!InetAddresses.isInetAddress(literal)) {
+      return null;
+    }
     return InetAddresses.forString(literal);
   }
 
