@@ -1,6 +1,6 @@
 ---
 title: Upgrading to TDS version 5
-last_updated: 2026-12-06
+last_updated: 2026-12-29
 sidebar: quickstart_sidebar
 toc: false
 permalink: upgrade.html
@@ -11,8 +11,8 @@ permalink: upgrade.html
 * Java {{ site.java_version }} is required
 * Tomcat {{ site.tomcat_version }}
 * On the command line when starting up Tomcat/TDS, you must specify `-Dtds.content.root.path=<content root>` where `<content root>` points to the top of the content directory.
-  Note, in this example, that this is `/data/content/`, not`/data/content/thredds/`. 
-  Don't forget the trailing slash. 
+  Note, in this example, that this is `/data/content/`, not`/data/content/thredds/`.
+  Don't forget the trailing slash.
   For example:
 
   ~~~bash
@@ -21,7 +21,7 @@ permalink: upgrade.html
 
 ## Quick Navigation
 
-* [Upgrade from v5.11 to v5.12](#513-upgrade)
+* [Upgrade from v5.12 to v5.13](#513-upgrade)
 * [Upgrade from v5.11 to v5.12](#512-upgrade)
 * [Upgrade from v5.10 to v5.11](#511-upgrade)
 * [Upgrade from v5.9 to v5.10](#510-upgrade)
@@ -31,6 +31,26 @@ permalink: upgrade.html
 * [Summary of changes from v4.x through v5.6](#upgrading-from-4x)
 
 ## 5.13 Upgrade
+
+### New features
+
+- **Trusted networks for restricted datasets**.
+  An administrator can list networks, in CIDR notation, whose requests skip the login for datasets restricted to the roles listed for each network.
+  This is off by default, and no action is needed when upgrading.
+  It is meant ease access for trusted users/sites in programmatic workflows: requests from web browsers always need a login.
+  Changes can be applied without a restart: a user with the `tdsConfig` role can [reload](restict_access_to_tds.html#reloading-trusted-networks) the trusted networks from `threddsConfig.xml`.
+  The networks can be kept in a [file of their own](restict_access_to_tds.html#keeping-trusted-networks-in-a-separate-file), so that `threddsConfig.xml` can stay in a public repository.
+  Read [Allow Trusted Networks To Access Restricted Datasets](restict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets) before enabling it, especially if the TDS runs behind a reverse proxy.
+
+### Behavior changes
+
+- **A dataset inside a restricted `datasetScan` or `featureCollection` is held to both restrictions**.
+  Before, if a dataset with its own `restrictAccess` was inside a `datasetScan` or `featureCollection` with a different `restrictAccess`, the TDS checked only the role of the `datasetScan` or `featureCollection`.
+  A user with that role could read the dataset without its own role.
+  Now a user needs both roles.
+  This affects only sites whose catalogs have such overlapping restrictions.
+  If users lose access they should have, give them both roles, or remove the restriction that isn't wanted.
+  See [restricted datasets](restict_access_to_tds.html#restrict-access-by-dataset-in-tds-catalogs).
 
 ## 5.12 Upgrade
 

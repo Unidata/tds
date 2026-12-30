@@ -1,6 +1,6 @@
 ---
 title: Running The TDS Behind a Proxy Server
-last_updated: 2020-08-24
+last_updated: 2026-12-28
 sidebar: user_sidebar
 toc: false
 permalink: tds_behind_proxy.html
@@ -405,6 +405,46 @@ Configuring Tomcat and the TDS for the reverse proxy will be the same regardless
    Also, keep these changes to the configurations in mind if you ever decide to reverse or undo the Apache reverse proxy!
    " %}
    
+## Passing The Client Address To The TDS
+
+Behind a reverse proxy, Tomcat sees the proxy as the client of every request.
+Unless Tomcat is told otherwise, the proxy's address is what appears in the Tomcat access logs, what the `RemoteAddrValve` and `RemoteHostValve` check, and what the TDS compares against [trusted networks](restict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets).
+
+### HTTP Proxies: Use The `RemoteIpValve`
+
+An HTTP proxy passes the client's address to Tomcat in the `X-Forwarded-For` header.
+The Apache HTTP Server's `mod_proxy_http` adds this header automatically.
+Tomcat's [`RemoteIpValve`](https://tomcat.apache.org/tomcat-{{ site.tomcat_version }}-doc/config/valve.html#Remote_IP_Valve){:target='_blank'} reads the header and makes that address the one that Tomcat and the TDS use.
+
+Add the valve as the first valve in the `Host` element of `${tomcat_home}/conf/server.xml`, and set `internalProxies` to a regular expression that matches **only** your proxy's addresses.
+For a proxy running on the same machine as Tomcat:
+
+~~~xml
+<Valve className="org.apache.catalina.valves.RemoteIpValve"
+       internalProxies="127\.0\.0\.1|0:0:0:0:0:0:0:1"
+       remoteIpHeader="X-Forwarded-For" />
+~~~
+
+{%include warning.html content="
+Always set `internalProxies`.
+Its default matches every private and local address range, such as `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10` and, in recent Tomcat versions, private IPv6 ranges.
+With the default, any client on such a network that can reach Tomcat directly could send its own `X-Forwarded-For` header and choose the address that Tomcat and the TDS see.
+" %}
+
+The valve reads `X-Forwarded-For` from right to left, skipping the addresses that match `internalProxies`, and uses the first address that does not match.
+Addresses that a client adds to the header itself are further to the left, so they are ignored, as long as `internalProxies` lists only your proxies.
+
+To record the client's address in the Tomcat access log, also add `requestAttributesEnabled="true"` to the `AccessLogValve`.
+
+Finally, [block direct access](block_nonessential_ports.html) to Tomcat's HTTP port from everywhere except the proxy, so that all requests go through the proxy.
+
+### AJP Proxies
+
+With an AJP proxy, such as `mod_proxy_ajp` or `mod_jk`, the client's address is part of the AJP protocol, and Tomcat uses it without the `RemoteIpValve`.
+Anyone who can connect to the AJP port can claim any client address, so make sure that only your proxy can reach it:
+bind the AJP `Connector` to the proxy's address with the `address` attribute (for example, `address="127.0.0.1"` for a proxy on the same machine), and set a `secret` that the proxy must send.
+See the [AJP Connector](https://tomcat.apache.org/tomcat-{{ site.tomcat_version }}-doc/config/ajp.html){:target='_blank'} documentation.
+
 ## Changing The TDS Context Path (`/thredds`)
  
 We **do not recommend** changing the TDS context path (the `/thredds` part of the URL path). 

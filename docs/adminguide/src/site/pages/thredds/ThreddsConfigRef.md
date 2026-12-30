@@ -1,6 +1,6 @@
 ---
 title: TDS Configuration File Reference (threddsConfig.xml)
-last_updated: 2026-10-15
+last_updated: 2026-12-29
 sidebar: admin_sidebar
 toc: false
 permalink: tds_config_ref.html
@@ -16,6 +16,7 @@ We strongly encourage you to fill in the **Server Information** fields, but all 
 Generally, it's good practice to only include the elements you want to change from the defaults.
 
 When changing `threddsConfig.xml`, you must restart the thredds webapp (e.g., through the Tomcat manager application) for them to take effect.
+The one exception is the [trusted networks](#restricted-access-trusted-networks) for restricted datasets, which can also be reloaded without a restart.
 
 {%include note.html content="
 View an [annotated example](https://raw.githubusercontent.com/Unidata/thredds/master/tds/src/main/webapp/WEB-INF/altContent/startup/threddsConfig.xml){:target='_blank'} of `threddsConfig.xml`.
@@ -169,6 +170,45 @@ In addition, the services declared for a dataset or collection in your [configur
 * Setting it to `false` restores the pre-5.10 behavior, in which the services declared in a configuration catalog only affect what is *advertised* in the generated client catalogs, and any enabled service can be used against any dataset by anyone who knows the URL convention.
 
 See [Per-Dataset Service Control](config_catalog.html#per-dataset-service-control) for details, including upgrade guidance.
+
+### Restricted Access Trusted Networks
+
+Requests from trusted networks can skip the login for [restricted datasets](restrict_access_to_tds.html).
+This is off unless at least one network is listed:
+
+~~~xml
+<RestrictedAccess>
+  <trustedNetworks>
+    <network cidr="10.20.0.0/16" role="metarDatasets"/>
+    <network cidr="2001:db8:42::/48">
+      <role>metarDatasets</role>
+      <role>fieldProject</role>
+    </network>
+  </trustedNetworks>
+</RestrictedAccess>
+~~~
+
+* `network`: one range, and the roles it is trusted for.
+  Repeat the element for each range.
+* `cidr` (required, on `network`): the range, in CIDR notation.
+* `role` (required, on `network`): the `restrictAccess` value of the datasets that requests from the range may access without a login.
+  It must match exactly.
+  Give one role as the `role` attribute, or several as `role` elements inside `network`, but not both.
+  The attribute is always one role, even if it contains a comma.
+* The shortest prefix allowed is `/8` for IPv4 and `/48` for IPv6.
+* `file` (optional, on `trustedNetworks`): a file holding the `trustedNetworks` element and its entries, instead of listing them here, so that `threddsConfig.xml` can be kept in a public repository.
+  A relative path is resolved against `${tds.content.root.path}/thredds/`.
+  See [Keeping Trusted Networks In A Separate File](restrict_access_to_tds.html#keeping-trusted-networks-in-a-separate-file).
+
+Element names are case-sensitive, and `RestrictedAccess` and `trustedNetworks` may each appear only once.
+List the networks either in the file or here, not both.
+Requests from web browsers always need a login.
+The configuration is read when the TDS starts, and can be [reloaded without a restart](restrict_access_to_tds.html#reloading-trusted-networks).
+An invalid `network` entry is skipped, and the valid ones still apply.
+A problem with the structure, such as a repeated or misnamed element, or a file of networks that is missing, turns the whole feature off.
+Both are logged in `serverStartup.log`, or listed in the response to a reload.
+
+Read [Allow Trusted Networks To Access Restricted Datasets](restrict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets) before you enable this, especially if the TDS runs behind a reverse proxy.
 
 ### Remote Catalog Service For Catalogs
 

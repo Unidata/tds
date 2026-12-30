@@ -1,6 +1,6 @@
 ---
 title: FAQ
-last_updated: 2020-08-26
+last_updated: 2026-12-28
 sidebar: user_sidebar
 toc: true
 permalink: tds_faq.html
@@ -426,6 +426,9 @@ For instance:
 ~~~xml
 deny="18\.83\.0\.150,128\.100\.34\.99,128\.117\.140\..*"
 ~~~
+
+If the TDS runs behind a reverse proxy, the valve sees the proxy's address for every request unless Tomcat's `RemoteIpValve` is configured.
+See [Passing The Client Address To The TDS](tds_behind_proxy.html#passing-the-client-address-to-the-tds).
 
 NOTE: You need to restart the server before this will take effect.
 

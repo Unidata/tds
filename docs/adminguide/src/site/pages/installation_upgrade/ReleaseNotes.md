@@ -1,6 +1,6 @@
 ---
 title: Release Notes
-last_updated: 2026-12-06
+last_updated: 2026-12-29
 sidebar: admin_sidebar
 toc: true
 permalink: release_notes.html
@@ -20,7 +20,7 @@ permalink: release_notes.html
 
 ## Quick Navigation
 
-* [Upgrade from v5.11 to v5.12](#513-upgrade)
+* [Upgrade from v5.12 to v5.13](#513-upgrade)
 * [Upgrade from v5.11 to v5.12](#512-upgrade)
 * [Upgrade from v5.10 to v5.11](#511-upgrade)
 * [Upgrade from v5.9 to v5.10](#510-upgrade)
@@ -30,6 +30,26 @@ permalink: release_notes.html
 * [Summary of changes from v4.x through v5.6](#upgrading-from-4x)
 
 ## 5.13 Upgrade
+
+### New features
+
+- **Trusted networks for restricted datasets**.
+  An administrator can list networks, in CIDR notation, whose requests skip the login for datasets restricted to the roles listed for each network.
+  This is off by default, and no action is needed when upgrading.
+  It is meant ease access for trusted users/sites in programmatic workflows: requests from web browsers always need a login.
+  Changes can be applied without a restart: a user with the `tdsConfig` role can [reload](restrict_access_to_tds.html#reloading-trusted-networks) the trusted networks from `threddsConfig.xml`.
+  The networks can be kept in a [file of their own](restrict_access_to_tds.html#keeping-trusted-networks-in-a-separate-file), so that `threddsConfig.xml` can stay in a public repository.
+  Read [Allow Trusted Networks To Access Restricted Datasets](restrict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets) before enabling it, especially if the TDS runs behind a reverse proxy.
+
+### Behavior changes
+
+- **A dataset inside a restricted `datasetScan` or `featureCollection` is held to both restrictions**.
+  Before, if a dataset with its own `restrictAccess` was inside a `datasetScan` or `featureCollection` with a different `restrictAccess`, the TDS checked only the role of the `datasetScan` or `featureCollection`.
+  A user with that role could read the dataset without its own role.
+  Now a user needs both roles.
+  This affects only sites whose catalogs have such overlapping restrictions.
+  If users lose access they should have, give them both roles, or remove the restriction that isn't wanted.
+  See [restricted datasets](restrict_access_to_tds.html#limit-access-to-specific-dataset-by-userrole).
 
 ## 5.12 Upgrade
 
@@ -42,7 +62,7 @@ TDS v5.12 is mainly a **security and access-control release**, and upgrading is 
   Users of the TDS who rely on the `remoteCatalog` feature of the `CatalogService` will need to upgrade immediately or disable the service until they are able to upgrade.
 - **Different spellings of a path can no longer get around access restrictions**.
   Before, restricted datasets were matched only by their exact path, and certain trailing characters could be used to bypass access restrictions.
-  This only applies to [access restrictions at the dataset level in TDS catalogs](restict_access_to_tds.html#restrict-access-by-dataset-in-tds-catalogs) for single `<dataset>` elements, and not `featureCollections`, `datasetScan`, etc.
+  This only applies to [access restrictions at the dataset level in TDS catalogs](restrict_access_to_tds.html#limit-access-to-specific-dataset-by-userrole) for single `<dataset>` elements, and not `featureCollections`, `datasetScan`, etc.
 - **Fixed an authorization bypass in WMS for cached datasets**.
   The WMS servlet only checked access when it first opened a dataset.
   Once that dataset was cached, later requests skipped the check.
@@ -93,7 +113,7 @@ If you are unable to upgrade to v5.12, you should take the following steps to mi
   </filter-mapping>
   ```
 - **Access restriction bypass**
-  If you employ [access restrictions at the dataset level in TDS catalogs](restict_access_to_tds.html#restrict-access-by-dataset-in-tds-catalogs) for single `<dataset>` elements, you should switch to using [the Web Application Deployment Descriptor](restict_access_to_tds.html#restrict-access-via-web-application-deployment-descriptor) with appropriate `<url-pattern>` elements.
+  If you employ [access restrictions at the dataset level in TDS catalogs](restrict_access_to_tds.html#limit-access-to-specific-dataset-by-userrole) for single `<dataset>` elements, you should switch to using [the Web Application Deployment Descriptor](restrict_access_to_tds.html#limit-access-to-parts-or-entire-tds-by-userrole) with appropriate `<url-pattern>` elements.
 
 ## 5.11 Upgrade
 
