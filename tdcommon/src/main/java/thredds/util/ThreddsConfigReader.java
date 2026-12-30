@@ -9,6 +9,7 @@ import org.jdom2.Element;
 import org.jdom2.JDOMException;
 import org.jdom2.input.SAXBuilder;
 import org.springframework.util.StringUtils;
+import ucar.nc2.internal.xml.SafeXml;
 import ucar.nc2.units.TimeDuration;
 import ucar.nc2.util.xml.RuntimeConfigParser;
 import java.io.File;
@@ -18,6 +19,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
+import javax.annotation.Nullable;
 
 /**
  * read threddsConfig.xml, make elements available
@@ -38,17 +40,12 @@ public class ThreddsConfigReader {
       return;
     log.info("ThreddsConfigReader reading xml file = " + filename);
 
-    org.jdom2.Document doc;
     try {
-      InputStream is = new FileInputStream(filename);
-      SAXBuilder builder = new SAXBuilder();
-      builder.setExpandEntities(false);
-      doc = builder.build(is);
+      rootElem = readRootElement(file);
     } catch (IOException | JDOMException e) {
       log.error("ThreddsConfigReader: incorrectly formed xml file [" + filename + "]: " + e.getMessage());
       return;
     }
-    rootElem = doc.getRootElement();
 
     // nj22 runtime loading
     Element elem = rootElem.getChild("nj22Config");
@@ -58,6 +55,21 @@ public class ThreddsConfigReader {
       if (errlog.length() > 0)
         // System.out.println( "ThreddsConfig:WARN: " + errlog.toString());
         log.warn("ThreddsConfigReader nj22Config: {}", errlog.toString());
+    }
+  }
+
+  /**
+   * Parse a configuration file as the constructor does, but do not apply its settings.
+   *
+   * @param file the configuration file
+   * @return its root element
+   * @throws IOException if the file cannot be read
+   * @throws JDOMException if it is not well-formed XML
+   */
+  public static Element readRootElement(File file) throws IOException, JDOMException {
+    try (InputStream is = new FileInputStream(file)) {
+      SAXBuilder builder = SafeXml.newSAXBuilder();
+      return builder.build(is).getRootElement();
     }
   }
 
@@ -202,6 +214,35 @@ public class ThreddsConfigReader {
       log.error("ThreddsConfig: param " + paramName + " not udunit time " + e.getMessage());
     }
     return defValue;
+  }
+
+  /**
+   * Get every child of the root element whose name equals this one, ignoring case, for settings that need their
+   * attributes or children.
+   *
+   * @param name the element name
+   * @return the matching elements, in document order; empty if there are none, or no configuration file
+   */
+  public List<Element> getRootChildrenIgnoreCase(String name) {
+    return getRootChildrenIgnoreCase(rootElem, name);
+  }
+
+  /**
+   * Get every child of a root element whose name equals this one, ignoring case.
+   *
+   * @param root the root element, as {@link #readRootElement} returns it; may be null
+   * @param name the element name
+   * @return the matching elements, in document order; empty if there are none, or root is null
+   */
+  public static List<Element> getRootChildrenIgnoreCase(@Nullable Element root, String name) {
+    List<Element> result = new ArrayList<>();
+    if (root == null)
+      return result;
+    for (Element child : root.getChildren()) {
+      if (child.getName().equalsIgnoreCase(name))
+        result.add(child);
+    }
+    return result;
   }
 
   private String getParam(String name) {
