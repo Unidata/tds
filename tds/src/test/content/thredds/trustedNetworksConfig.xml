@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Trusted networks for restricted datasets, named by <trustedNetworks file="..."/> in threddsConfig.xml.
+  Loopback is trusted only for the trustedNetworkTest and trustedNetworkTest2 roles, used solely by trustedNetworks.xml.
+-->
+<trustedNetworks>
+  <network cidr="127.0.0.1/32">
+    <role>trustedNetworkTest</role>
+    <role>trustedNetworkTest2</role>
+  </network>
+  <network cidr="::1/128">
+    <role>trustedNetworkTest</role>
+    <role>trustedNetworkTest2</role>
+  </network>
+</trustedNetworks>

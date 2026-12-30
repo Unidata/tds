@@ -23,6 +23,7 @@ import thredds.server.exception.ServiceNotAllowed;
 import thredds.servlet.DatasetSource;
 import thredds.servlet.ServletUtil;
 import thredds.servlet.restrict.Authorizer;
+import thredds.servlet.restrict.TrustedNetworks;
 import thredds.util.TdsPathUtils;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.constants.FeatureType;
@@ -49,6 +50,7 @@ import java.io.StringReader;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Formatter;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -79,6 +81,9 @@ public class DatasetManager implements InitializingBean {
   @Autowired
   @Qualifier("restrictedDatasetAuthorizer")
   private Authorizer restrictedDatasetAuthorizer;
+
+  @Autowired
+  private TrustedNetworks trustedNetworks;
 
   @Autowired
   private DebugCommands debugCommands;
@@ -291,7 +296,7 @@ public class DatasetManager implements InitializingBean {
     DataRootManager.DataRootMatch match = dataRootManager.findDataRootMatch(reqPath);
     if ((match != null) && (match.dataRoot.getFeatureCollection() != null)) {
       // see if its under resource control
-      if (!resourceAuthorized(req, res, match.dataRoot.getRestrict()))
+      if (!resourceControlOk(req, res, reqPath))
         return null;
 
       // see if the config catalog declares this service for this collection
@@ -354,7 +359,7 @@ public class DatasetManager implements InitializingBean {
     DataRootManager.DataRootMatch match = dataRootManager.findDataRootMatch(reqPath);
     if ((match != null) && (match.dataRoot.getFeatureCollection() != null)) {
       // see if its under resource control
-      if (!resourceAuthorized(req, res, match.dataRoot.getRestrict()))
+      if (!resourceControlOk(req, res, reqPath))
         return null;
 
       // see if the config catalog declares this service for this collection
@@ -525,7 +530,7 @@ public class DatasetManager implements InitializingBean {
     DataRootManager.DataRootMatch match = dataRootManager.findDataRootMatch(reqPath);
     if ((match != null) && (match.dataRoot.getFeatureCollection() != null)) {
       // see if its under resource control
-      if (!resourceAuthorized(req, res, match.dataRoot.getRestrict()))
+      if (!resourceControlOk(req, res, reqPath))
         return null;
 
       // see if the config catalog declares this service for this collection
@@ -601,32 +606,42 @@ public class DatasetManager implements InitializingBean {
       return false;
     }
 
-    // see if its under resource control
-    String rc = null;
+    return resourceAuthorized(req, res, requiredRoles(reqPath, datasetPath));
+  }
+
+  /**
+   * Every restriction that applies to a request path, in the order they are checked:
+   * <ol>
+   * <li>the restriction of the data root the canonical path is under (datasetScan, featureCollection);</li>
+   * <li>the restriction of the config catalog dataset with this path;</li>
+   * <li>for a non-canonical spelling that resolves under a different data root, that root's restriction.</li>
+   * </ol>
+   * A request must satisfy all of them.
+   *
+   * @param reqPath the request path, as requested
+   * @param datasetPath its canonical form
+   * @return the distinct roles; empty if the path is not restricted
+   */
+  private Set<String> requiredRoles(String reqPath, String datasetPath) {
+    Set<String> roles = new LinkedHashSet<>();
     DataRootManager.DataRootMatch match = dataRootManager.findDataRootMatch(datasetPath);
-    if (match != null) {
-      rc = match.dataRoot.getRestrict(); // datasetScan, featCollection are restricted at the dataRoot
-    }
-
-    if (rc == null) {
-      rc = datasetTracker.findResourceControl(datasetPath); // regular datasets tracked here
-    }
-
-    if (!resourceAuthorized(req, res, rc))
-      return false;
+    if (match != null)
+      addRole(roles, match.dataRoot.getRestrict()); // datasetScan, featCollection are restricted at the dataRoot
+    addRole(roles, datasetTracker.findResourceControl(datasetPath)); // regular datasets tracked here
 
     // The file is resolved from the path as requested, and data roots are matched by prefix, so a non-canonical
     // spelling can resolve under a different data root than the canonical path does. Hold it to that root too.
     if (isNonCanonical(reqPath, datasetPath)) {
       DataRootManager.DataRootMatch requestedMatch = dataRootManager.findDataRootMatch(reqPath);
-      if (requestedMatch != null && (match == null || !requestedMatch.rootPath.equals(match.rootPath))) {
-        String requestedRc = requestedMatch.dataRoot.getRestrict();
-        if (requestedRc != null && !requestedRc.equals(rc))
-          return resourceAuthorized(req, res, requestedRc);
-      }
+      if (requestedMatch != null && (match == null || !requestedMatch.rootPath.equals(match.rootPath)))
+        addRole(roles, requestedMatch.dataRoot.getRestrict());
     }
+    return roles;
+  }
 
-    return true;
+  private static void addRole(Set<String> roles, @Nullable String role) {
+    if (role != null)
+      roles.add(role);
   }
 
   /**
@@ -710,25 +725,34 @@ public class DatasetManager implements InitializingBean {
     throw new ServiceNotAllowed(service.getType() + " not enabled for dataset " + reqPath);
   }
 
-  private boolean resourceAuthorized(HttpServletRequest req, HttpServletResponse res, String rc) {
-    if (rc == null)
+  // Is the request authorized for every one of these roles? If not, the Authorizer has sent the appropriate error
+  // or redirect.
+  private boolean resourceAuthorized(HttpServletRequest req, HttpServletResponse res, Set<String> roles) {
+    if (roles.isEmpty())
       return true;
     if (debugResourceControl)
-      System.out.println("DatasetHandler request has resource control =" + rc + "\n"
-          + ServletUtil.showRequestHeaders(req) + ServletUtil.showSecurity(req, rc));
+      System.out.println("DatasetHandler request has resource control =" + roles + "\n"
+          + ServletUtil.showRequestHeaders(req) + ServletUtil.showSecurity(req, String.join(",", roles)));
 
-    // Principal p = req.getUserPrincipal(); // debug
+    // A request from a network the administrator trusts for every one of these roles skips the Authorizer, whatever
+    // it is. Off unless configured in threddsConfig.xml; see TrustedNetworks. All roles are known here, so a request
+    // is recorded as let through only when nothing is left to check.
+    TrustedNetworks.Decision decision = trustedNetworks.check(req, roles);
+    trustedNetworks.record(req, res, decision);
+    if (decision.isPermitted())
+      return true;
 
-    try {
-      if (!restrictedDatasetAuthorizer.authorize(req, res, rc)) {
-        return false;
+    for (String role : roles) {
+      try {
+        if (!restrictedDatasetAuthorizer.authorize(req, res, role))
+          return false;
+      } catch (Exception e) {
+        throw new RuntimeException(e.getMessage());
       }
-    } catch (Exception e) {
-      throw new RuntimeException(e.getMessage());
     }
 
     if (debugResourceControl)
-      System.out.println("ResourceControl granted = " + rc);
+      System.out.println("ResourceControl granted = " + roles);
 
     return true;
   }
