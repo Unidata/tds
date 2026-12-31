@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Restricted datasets whose role is trusted from the loopback addresses by RestrictedAccess.trustedNetworks in
+  threddsConfig.xml. Used by TestTrustedNetworksRestrictedAccess and the trusted network integration tests.
+  Do not use the trustedNetworkTest or trustedNetworkTest2 roles anywhere else: every request from this host skips
+  authentication for them.
+-->
+<catalog name="TDS Unit Test Trusted Networks"
+         xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0"
+         xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2">
+
+  <datasetRoot path="trustedNetworks" location="content/testdata/"/>
+
+  <dataset name="Trusted Networks - Dataset" ID="trustedNetworksDataset" serviceName="all"
+           urlPath="trustedNetworks/testData2.nc" restrictAccess="trustedNetworkTest"/>
+
+  <datasetScan name="Trusted Networks - Scan" ID="trustedNetworksScan" path="trustedNetworksScan"
+               location="content/testdata/" restrictAccess="trustedNetworkTest">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+    </metadata>
+  </datasetScan>
+
+  <!--
+    Nested inside the tiggeData datasetScan "restrictedScan" of restrictedPaths.xml. A non-canonical spelling such as
+    restrictedScan//trusted/testData2.nc is also held to that scan's role, which loopback is not trusted for.
+  -->
+  <datasetScan name="Trusted Networks - Scan Nested In A Restricted Scan" ID="trustedNetworksNestedScan"
+               path="restrictedScan/trusted" location="content/testdata/" restrictAccess="trustedNetworkTest">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+    </metadata>
+  </datasetScan>
+
+  <!--
+    Datasets with their own restrictAccess under a restricted datasetScan: a request must satisfy both roles.
+    restrictedScan (restrictedPaths.xml) is restricted to tiggeData, which loopback is not trusted for;
+    trustedNetworksScan is restricted to trustedNetworkTest, and loopback is trusted for both roles of the second one.
+  -->
+  <dataset name="Trusted Networks - Own Restriction Under An Untrusted Scan" ID="trustedNetworksOverlapUntrusted"
+           serviceName="all" urlPath="restrictedScan/testgrid1.nc" restrictAccess="trustedNetworkTest"/>
+  <dataset name="Trusted Networks - Own Restriction Under A Trusted Scan" ID="trustedNetworksOverlapTrusted"
+           serviceName="all" urlPath="trustedNetworksScan/testgrid1.nc" restrictAccess="trustedNetworkTest2"/>
+
+</catalog>

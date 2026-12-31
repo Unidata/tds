@@ -124,7 +124,7 @@ Note:
 * Datasets that declare no `serviceName` use the [Standard Services](#standard-services) for their `dataType`, and are restricted to those.
 * If no service information was recorded for a request path, the request is allowed, and the usual `404` applies to unknown paths.
   Missing information never causes a blanket denial.
-* This is orthogonal to [restricted access](restict_access_to_tds.html), which controls who may access a dataset rather than how.
+* This is orthogonal to [restricted access](restrict_access_to_tds.html), which controls who may access a dataset rather than how.
 
 {% include warning.html content="
 Starting with TDS 5.10, catalogs that under-declare their services will start rejecting requests that previously succeeded.

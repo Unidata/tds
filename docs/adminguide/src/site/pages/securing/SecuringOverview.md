@@ -1,6 +1,6 @@
 ---
 title: Securing The TDS Overview
-last_updated: 2020-08-26
+last_updated: 2026-12-28
 sidebar: admin_sidebar
 toc: true
 permalink: securing_tds_overview.html
@@ -37,6 +37,9 @@ You can [restrict access](restrict_access_to_tds.html) to specific datasets or t
 * [Limit Access To Entire TDS By IP/Host](restrict_access_to_tds.html#limit-access-to-entire-tds-by-iphost)
 * [Limit Access To Parts Or Entire TDS By User/Role](restrict_access_to_tds.html#limit-access-to-parts-or-entire-tds-by-userrole)
 * [Limit Access To Specific Dataset By User/Role](restrict_access_to_tds.html#limit-access-to-specific-dataset-by-userrole)
+
+You can also [allow trusted networks to access restricted datasets](restrict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets) without a login.
+This relaxes the per-dataset restriction for the networks you list, so read the precautions on that page before using it.
 
 ## Modifying The Security Manager
 

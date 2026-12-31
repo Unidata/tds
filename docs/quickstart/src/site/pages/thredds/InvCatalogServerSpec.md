@@ -1,6 +1,6 @@
 ---
 title: Server-Side Catalog Specification
-last_updated: 2020-08-21
+last_updated: 2026-12-29
 sidebar: quickstart_sidebar
 toc: false
 permalink: server_side_catalog_specification.html
@@ -132,6 +132,8 @@ The [`ncml:netcdf`](https://docs.unidata.ucar.edu/netcdf-java/{{site.netcdf-java
 * The `ncml:netcdf` element [modifies the dataset with NcML](https://docs.unidata.ucar.edu/netcdf-java/{{site.netcdf-java_docset_version}}/userguide/basic_ncml_tutorial.html){:target="_blank"}. For the [`datasetScan` element](#datasetscan-element), it modifies all contained datasets.
 * The `restrictAccess` attribute tells the TDS to [restrict access](restict_access_to_tds.html#restrict-access-by-dataset-in-tds-catalogs) to this dataset. 
 It is always inherited by all contained datasets.
+If a dataset has its own `restrictAccess` and is also inside a `datasetScan` or `featureCollection` with a different one, both apply.
+An administrator can let requests from [trusted networks](restict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets) access the datasets of a role without a login.
 
 ### `datasetScan` Element 
 

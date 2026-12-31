@@ -1,6 +1,6 @@
 ---
 title: Remote Management Reference
-last_updated: 2020-08-21
+last_updated: 2026-12-29
 sidebar: admin_sidebar
 toc: false
 permalink: remote_management_ref.html
@@ -82,3 +82,8 @@ Some capabilities of particular interest are:
 * `Show data roots`: list all the dataRoots with links to the directories they are mapped to
 * `Show File Object Caches`: Show all files currently in the object caches
 * `Clear File Object Caches`: Remove all unlocked files in the object caches
+
+## Reloading Trusted Networks
+
+A user with the `tdsConfig` role can reload the [trusted networks](restrict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets) for restricted datasets from `threddsConfig.xml` without restarting Tomcat, by sending a `POST` request to `/thredds/admin/trustedNetworks/reload`.
+See [Reloading Trusted Networks](restrict_access_to_tds.html#reloading-trusted-networks).

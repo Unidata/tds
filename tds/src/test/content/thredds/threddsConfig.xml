@@ -30,6 +30,12 @@
 
   <catalogRoot>rootCatalog2.xml</catalogRoot>
   <catalogRoot>radar/radarCollections.xml</catalogRoot>
+  <!-- The trusted networks are in a file of their own, resolved against this directory: loopback is trusted only for
+       the trustedNetworkTest and trustedNetworkTest2 roles, used solely by the catalog trustedNetworks.xml -->
+  <RestrictedAccess>
+    <trustedNetworks file="trustedNetworksConfig.xml"/>
+  </RestrictedAccess>
+
   <!--
    The <CatalogServices> element:
    -->

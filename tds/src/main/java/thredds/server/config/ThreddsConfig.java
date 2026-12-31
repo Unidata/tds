@@ -5,6 +5,7 @@
 
 package thredds.server.config;
 
+import org.jdom2.Element;
 import thredds.util.ThreddsConfigReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,7 @@ import java.util.List;
  * </pre>
  */
 public final class ThreddsConfig {
-  private static org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("serverStartup");
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("serverStartup");
   private static ThreddsConfigReader reader;
 
   public static void init(String filename) {
@@ -73,6 +74,19 @@ public final class ThreddsConfig {
     if (reader == null)
       return defValue;
     return reader.getSeconds(paramName, defValue);
+  }
+
+  /**
+   * Get every child of the root element whose name equals this one, ignoring case, for settings that need their
+   * attributes or children.
+   *
+   * @param name the element name, such as {@code RestrictedAccess}
+   * @return the matching elements, in document order; empty if there are none
+   */
+  static public List<Element> getRootChildrenIgnoreCase(String name) {
+    if (reader == null)
+      return new ArrayList<>(0);
+    return reader.getRootChildrenIgnoreCase(name);
   }
 
   static public List<String> getRootList(String elementName) {

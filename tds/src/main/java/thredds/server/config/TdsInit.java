@@ -28,6 +28,7 @@ import thredds.server.ncss.controller.NcssDiskCache;
 import thredds.server.ncss.format.FormatsAvailabilityService;
 import thredds.server.ncss.format.SupportedFormat;
 import thredds.server.notebook.JupyterNotebookServiceCache;
+import thredds.servlet.restrict.TrustedNetworks;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.NetcdfFiles;
 import ucar.nc2.dataset.NetcdfDataset;
@@ -105,6 +106,9 @@ public class TdsInit implements ApplicationListener<ContextRefreshedEvent>, Disp
 
   @Autowired
   private NcssDiskCache ncssDiskCache;
+
+  @Autowired
+  private TrustedNetworks trustedNetworks;
 
   private Timer cdmDiskCacheTimer;
   private boolean wasInitialized;
@@ -261,6 +265,10 @@ public class TdsInit implements ApplicationListener<ContextRefreshedEvent>, Disp
 
     // per-dataset service control: only services declared in the config catalog may be used against a dataset
     allowedServices.setAllowOnlyDeclared(ThreddsConfig.getBoolean("Services.allowOnlyDeclared"));
+
+    // Networks whose requests skip authentication for restricted datasets; off unless configured
+    trustedNetworks.configure(ThreddsConfig.getRootChildrenIgnoreCase(TrustedNetworks.CONFIG_ELEMENT),
+        tdsContext.getThreddsDirectory());
 
 
     // CDM configuration

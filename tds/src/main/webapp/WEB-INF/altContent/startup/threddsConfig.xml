@@ -98,6 +98,35 @@
   -->
 
   <!--
+    The <RestrictedAccess> element:
+      - trustedNetworks: requests from these networks (CIDR notation) skip authentication for
+        datasets whose restrictAccess attribute matches a role of the network. Each <network> has
+        its range in the cidr attribute, and one role in the role attribute or several in <role>
+        elements: <network cidr="10.20.0.0/16"><role>metarDatasets</role><role>fieldProject</role></network>
+        Off unless at least one network is listed. Read at startup; to apply a change without a
+        restart, POST to /thredds/admin/trustedNetworks/reload (needs the tdsConfig role and HTTPS).
+        The smallest prefixes allowed are /8 (IPv4) and /48 (IPv6). Requests from web browsers
+        always get the normal login. If the TDS is behind a reverse proxy, configure the Tomcat RemoteIpValve first, or every
+        request will appear to come from the proxy. Read the precautions before enabling:
+        https://docs.unidata.ucar.edu/tds/current/adminguide/restrict_access_to_tds.html#allow-trusted-networks-to-access-restricted-datasets
+
+  <RestrictedAccess>
+    <trustedNetworks>
+      <network cidr="10.20.0.0/16" role="metarDatasets"/>
+      <network cidr="2001:db8:42::/48" role="metarDatasets"/>
+    </trustedNetworks>
+  </RestrictedAccess>
+
+    To keep the networks out of this file, for example when it is in a public repository, put the
+    <trustedNetworks> element and its entries in a file of their own, and name it here instead. A relative
+    path is resolved against this directory. Don't put the file under public/, which is served to anyone.
+
+  <RestrictedAccess>
+    <trustedNetworks file="trustedNetworksConfig.xml"/>
+  </RestrictedAccess>
+  -->
+
+  <!--
    The <CatalogServices> element:
    - Services on local TDS served catalogs are always on.
    - Services on remote catalogs are set with the allowRemote element
